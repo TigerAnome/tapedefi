@@ -1,5 +1,5 @@
 
-const $=id=>document.getElementById(id),price=market.price,fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:8}),show=(id,t)=>$(id).textContent=t,read=id=>+$(id).value,coin=id=>$(id).value;
+const $=id=>document.getElementById(id),price=market.price,fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:8}),show=(id,t)=>$(id).textContent=tr(t),read=id=>+$(id).value,coin=id=>$(id).value;
 let token=0,term=3;
 function calc(reset=false){
 const c=coin('currency'),v=token?read('qty')*price.BEM:read('rig'),cap=Math.floor(v*market.ltv*1e8/price[c])/1e8;
@@ -14,6 +14,13 @@ for(let id of ['kind','terms']){let list=[...$(id).children];list.forEach((el,i)
 for(let id of ['loan','amount','asset','currency','qty','rig'])$(id).oninput=()=>calc(['currency','qty','rig'].includes(id));
 $('max').onclick=()=>calc(true);
 const modal=document.querySelector('dialog'),txt=id=>$(id).textContent;
-function preview(b){modal.querySelector('h2').textContent=b?'借款试算':'储蓄试算';modal.querySelector('p').textContent=b?('抵押 '+(token?coin('qty')+' BEM':$('rig').selectedOptions[0].text)+'\n借入 '+coin('loan')+' '+coin('currency')+'\n年利率 8% · 一年利息 '+txt('fee')+'\n市值跌至 '+txt('liq')+' 时强制拍卖'):('本金 '+txt('principal')+'\n锁定 '+document.querySelector('#terms .on').textContent+' · 参考年利率 '+txt('apr')+'\n预估利息 '+txt('yieldout')+'\n锁定期内不可提前取出，收益不保证。');modal.showModal()}
+function preview(b){
+  modal.querySelector('h2').textContent=tr(b?'预览借款':'预览储蓄');
+  const pair=(label,value)=>tr(label)+' · '+value;
+  modal.querySelector('p').textContent=(b?
+    [pair('抵押资产',token?coin('qty')+' BEM':$('rig').selectedOptions[0].text),pair('借款金额',coin('loan')+' '+coin('currency')),pair('借款年利率','8%'),pair('一年利息估算',txt('fee')),pair('清算触发市值',txt('liq'))]:
+    [pair('储蓄本金',txt('principal')),pair('锁定期限',document.querySelector('#terms .on').textContent),pair('参考年利率',txt('apr')),pair('预估到期利息',txt('yieldout')),tr('利息可提前提取，本金到期解锁'),tr('示例价格与利率仅供试算，收益不保证')]).join('\n');
+  modal.showModal()
+}
 $('check').onclick=()=>preview(true);$('deposit').onclick=()=>preview(false);calc();
 onscroll=()=>{let i=$('save').getBoundingClientRect().top<innerHeight*.45||scrollY+innerHeight>=document.body.offsetHeight-5?2:$('borrow').getBoundingClientRect().top<innerHeight*.45?1:0;document.querySelectorAll('nav .flex a').forEach((a,j)=>a.classList.toggle('active',i===j))};
