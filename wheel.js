@@ -46,7 +46,7 @@
     origin=button;items=values;index=selected;apply=callback;drag=null;offset=0;last=0;
     $('pickTitle').textContent=title;
     cancel.setAttribute('aria-label',tr('取消'));
-    ok.setAttribute('aria-label',['确定','Confirm','決定','확인','Xác nhận','ยืนยัน','Sahkan','Konfirmasi','Готово'][lang]);
+    ok.setAttribute('aria-label',['確定','Confirm','決定','확인','Xác nhận','ยืนยัน','Sahkan','Konfirmasi','Готово'][lang]);
     origin.setAttribute('aria-expanded','true');
     drum.classList.add('instant');paint();project(0);dialog.showModal();drum.focus({preventScroll:true});
   }
