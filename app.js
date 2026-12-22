@@ -18,7 +18,7 @@ for(let id of ['loan','amount','asset','currency','qty','rig'])$(id).oninput=()=
 $('max').onclick=()=>calc(true);
 const modal=document.querySelector('dialog'),txt=id=>$(id).textContent;
 function preview(b){
-  modal.querySelector('h2').textContent=tr(b?'预览借款':'预览储蓄');
+  modal.querySelector('h2').textContent=tr(b?'确认借款':'确认储蓄');
   const pair=(label,value)=>tr(label)+' · '+value;
   modal.querySelector('p').textContent=(b?
     [pair('抵押资产',token?coin('qty')+' BEM':$('rig').selectedOptions[0].text),pair('借款金额',coin('loan')+' '+coin('currency')),pair('最高借贷率',txt('maxLtv')),pair('借款年利率',txt('borrowApr')),pair('利息结算币种','BEM'),pair('一年利息估算',txt('fee')),pair('清算触发市值',txt('liq'))]:
