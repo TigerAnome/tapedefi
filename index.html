@@ -198,7 +198,8 @@ html:not([lang="zh-HK"]) .section h3{font-size:clamp(26px,3vw,38px)}
 }
 @media(min-width:981px) and (max-width:1120px){nav .flex{font-size:13px}}
 
-.localizing body{visibility:hidden;animation:showFallback 0s 2.5s forwards}
+.localizing body{visibility:hidden}
+.localizing body:before{content:"Loading TAPEDEFI…";position:fixed;inset:0;display:grid;place-items:center;color:var(--g);animation:showFallback 0s 2.5s forwards}
 @keyframes showFallback{to{visibility:visible}}
 #tools #current{border:none;background:transparent;overflow:visible;width:40px;min-height:40px;display:grid;place-items:center}
 #tools #current .flag{width:28px;height:28px;box-shadow:0 0 0 1px #547764}
@@ -272,6 +273,9 @@ html[lang=en] #tools #walletBtn .fullLabel{display:inline}
 #community .socials img[src$="debox.png"]{filter:url(#mintBox)}
 #community .socials img[src$="tapetape.svg"]{width:29px}
 footer.flex{justify-content:center}
+footer a{display:inline-flex;align-items:center;gap:10px;font-size:clamp(15px,3.8vw,18px);font-weight:600;text-align:center}
+footer a svg{width:17px;height:17px;flex:none;color:var(--g);transition:transform .2s}
+footer a:hover svg{transform:translateY(-3px)}
 @media(max-width:800px){
  #community{padding:30px 0 22px}
  #community h2{font-size:17px;margin-bottom:16px}
@@ -381,9 +385,9 @@ footer.flex{justify-content:center}
 <span><img src="./icons/debox.png" alt="">DeBox</span>
 </div>
 </section>
-<footer class="flex"><a href="#home">TAPEDEFI · tapedefi.net ↑</a></footer>
+<footer class="flex"><a href="#home"><span>讓算力流動起來</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 17V3M4 9l6-6 6 6"/></svg></a></footer>
 <dialog><h2></h2><p></p><small>僅作試算，未提交任何交易。</small><button class="primary" id="confirmSim"></button><form method="dialog"><button >取消</button></form></dialog>
-<script src="./languages.js?v=hk6"></script><script src="./market.js"></script>
+<script src="./languages.js?v=firstEN"></script><script src="./market.js"></script>
 <script src="./app.js?v=hk6"></script><script>
 (() => {
   const day=86400000, demos=['0x'+'a1'.repeat(20),'0x'+'b2'.repeat(20)];
@@ -557,7 +561,6 @@ footer.flex{justify-content:center}
   $('choices').innerHTML=names.map((n,i)=>'<button lang="'+(i?codes[i]:'zh-HK')+'" aria-label="'+n+'">'+flag(i)+n+'</button>').join('');
   Array.from($('choices').children).forEach((b,i)=>b.onclick=()=>{
     lang=i;remember('language',codes[i]);closeMenus();
-    const url=new URL(location.href);url.searchParams.set('lang',codes[i]);history.replaceState(null,'',url);
     $('toast').hidden=true;show('notice','');applyLanguage();calc();render();$('current').focus();
   });
   function useNetwork(id,account){
