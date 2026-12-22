@@ -1,0 +1,33 @@
+body:has(#picker[open]){overflow:hidden}
+.field .pickTrigger{display:flex;align-items:center;justify-content:flex-start;min-width:0;flex:0 0 auto;height:30px;gap:8px;padding:0;border:0;background:none;font-size:16px}
+#rigbox .pickTrigger{width:100%}
+.pickTrigger .picked{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.arrows{display:grid;gap:3px;margin-left:auto;padding:0 3px}
+.arrows:before,.arrows:after{content:"";width:6px;height:6px;border-top:2px solid;border-left:2px solid;transform:rotate(45deg)}
+.arrows:after{transform:rotate(225deg)}
+.assetMark,.coinIcon,.miniRig{width:24px;height:24px;display:grid;place-items:center;flex:none}
+.coinIcon{border-radius:50%;background:linear-gradient(145deg,#23895f,#073827);border:1px solid #73f6b8;color:#aeffda;box-shadow:inset 0 0 0 1px #074f37;font:900 8px Arial;letter-spacing:-.3px}
+.miniRig{position:relative}
+.miniRig img{mask-image:radial-gradient(ellipse,black 50%,transparent 74%);width:100%;height:100%;object-fit:cover;transform:scale(1.24)}
+.miniRig i{position:absolute;bottom:-2px;right:-3px;background:#72ffbf;color:#021d13;border-radius:4px;padding:1px 3px;font:800 10px Arial}
+.typeB img{filter:hue-rotate(55deg) brightness(1.35)}
+.typeB i{background:#82ddff}
+#picker{background:linear-gradient(140deg,#132820,#081410 58%);border:1px solid #315d49;padding:12px 14px 16px;width:min(372px,92vw);box-shadow:0 20px 75px #000a;color:#effff7}
+#picker::backdrop{background:#010905a6;backdrop-filter:blur(5px)}
+.pickTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;text-align:center;gap:6px}
+#picker .pickTop button{width:44px;flex:none;padding:0;font:23px Arial;border-radius:13px}
+#picker .accept{background:var(--g);color:#071b13;border:none}
+.drum{--slot:clamp(48px,9svh,64px);height:calc(3 * var(--slot));position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;perspective:410px;overscroll-behavior:contain;background:#040c09;border-radius:14px}
+.drum:active{cursor:grabbing}
+.drum:focus-visible{outline:1px solid #44be88}
+.guide,.reelItem{position:absolute;inset:var(--slot) 0 auto;height:var(--slot);pointer-events:none}
+.guide{border-block:1px solid #4bf7a990;background:linear-gradient(90deg,#12633e75,#10352377,#12633e75);display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:var(--g);font-size:12px}
+.guide:before{content:'▶'}.guide:after{content:'◀'}
+.reelItem{display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;font-weight:600;transition:transform .24s ease-out,opacity .24s ease-out;padding:0 21px;text-align:center;line-height:1.15}
+.reelItem[aria-selected=true]{color:var(--g)}
+.reelItem svg,.reelItem .assetMark,.reelItem .miniRig,.reelItem .coinIcon{width:31px;height:31px;flex:none;stroke:none}
+.reelItem .coinIcon{font-size:10px}
+.instant .reelItem{transition:none}
+@media(prefers-reduced-motion:reduce){.reelItem{transition:none}}
+@media(max-width:450px){.field .pickTrigger{font-size:15px;gap:6px}.pickTrigger .assetMark,.pickTrigger .coinIcon{width:21px;height:21px}.pickTrigger .coinIcon{font-size:7px}}
+@media(max-width:359px){.field .pickTrigger{font-size:13px}.reelItem{font-size:15px}}
