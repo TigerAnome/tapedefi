@@ -8,7 +8,7 @@
   const drum=dialog.querySelector('.drum'), ok=dialog.querySelector('.accept'), cancel=dialog.querySelector('.dismiss');
   const forms=['rig','currency','asset'];
   const icon=(key)=>{
-    if(key==='BEM')return '<span class="coinIcon" aria-hidden="true">BEM</span>';
+    if(key==='BEM')return '<span class="coinIcon" aria-hidden="true"><svg class="bemMark" viewBox="0 0 134 143" aria-hidden="true"><use href="#ic-bem"/></svg></span>';
     if(key==='A'||key==='B')return '<span aria-hidden="true" class="miniRig type'+key+'"><img src="./bem.webp" alt=""><i>'+key+'</i></span>';
     return '<img class="assetMark" alt="" src="./icons/'+key.toLowerCase()+'.svg">';
   };
