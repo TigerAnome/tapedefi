@@ -31,7 +31,7 @@
   function project(shift){
     rows.forEach((node,k)=>{
       const p=k-2+shift,d=Math.abs(p);
-      node.style.transform='translateY('+(100*p)+'%) rotateX('+(-p*29)+'deg) scale('+(1-.09*d)+')';
+      node.style.transform='translateY('+(100*p)+'%) rotateX('+(-p*29)+'deg) scaleY('+(1-.09*d)+')';
       node.style.opacity=Math.max(0,1-.32*d-.52*Math.max(0,d-1));
     });
   }
@@ -42,6 +42,7 @@
   }
   function finish(){dialog.close();apply(index)}
   function open(button,title,values,selected,callback){
+    drum.classList.toggle('tokens',button===trigger.currency||button===trigger.asset);
     origin=button;items=values;index=selected;apply=callback;drag=null;offset=0;last=0;
     $('pickTitle').textContent=title;
     cancel.setAttribute('aria-label',tr('取消'));
@@ -107,12 +108,5 @@
     });
   }
   refresh();
-  for(const [id,group,title] of [['chainBtn','chains','切换网络'],['current','choices','语言']]){
-    const b=$(id);configure(b);
-    b.onclick=()=>{
-      const buttons=Array.from($(group).querySelectorAll('button'));
-      const list=buttons.map((el,i)=>({text:id==='current'?names[i]:el.textContent,icon:el.querySelector('svg').outerHTML}));
-      open(b,tr(title),list,Math.max(0,buttons.findIndex(el=>el.getAttribute('aria-pressed')==='true')),i=>{buttons[i].click();refresh()});
-    };
-  }
+  $('choices').addEventListener('click',refresh);
 })();
