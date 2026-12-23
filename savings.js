@@ -3,14 +3,16 @@ const t={
  title:'儲蓄產品|Savings|貯蓄|저축|Tiết kiệm|ออมเงิน|Simpanan|Tabungan|Сбережения',
  flex:'活期|Flexible|普通預金|자유 예금|Không kỳ hạn|ออมทรัพย์|Fleksibel|Fleksibel|До востребования',
  fixed:'定存|Fixed term|定期預金|정기 예금|Có kỳ hạn|ฝากประจำ|Tempoh tetap|Berjangka|Срочные',
- intro:'活期本金隨時可取，定存本金到期解鎖。兩者均按秒計息，已累積利息可隨時以 USDT 領取。到期贖回時一併支付未領利息。|Withdraw flexible principal anytime. Fixed principal unlocks at maturity. Both accrue interest every second. Claim accrued USDT anytime. Redemption includes any unpaid interest.|普通預金は随時出金可能、定期元金は満期に解放。利息は秒単位で発生し、随時USDTで受け取れます。未受取分は満期精算時に支払います。|자유 예금 원금은 언제든, 정기 예금 원금은 만기에 출금합니다. 초당 쌓인 USDT 이자는 수시로 받고 잔여 이자는 만기 인출 시 받습니다.|Rút gốc linh hoạt bất cứ lúc nào, gốc có kỳ hạn khi đáo hạn. Lãi USDT tính từng giây, nhận bất kỳ lúc nào. Lãi còn lại được trả khi rút gốc đáo hạn.|เงินต้นแบบออมทรัพย์ถอนได้เสมอ แบบประจำถอนได้เมื่อครบกำหนด ดอกเบี้ย USDT คิดรายวินาที รับได้ทุกเมื่อ ส่วนที่เหลือจ่ายเมื่อถอนครบกำหนด|Pokok fleksibel boleh dikeluarkan bila-bila masa, pokok tetap apabila matang. Faedah USDT dikira setiap saat dan boleh dituntut bila-bila masa. Baki dibayar semasa penebusan.|Pokok fleksibel dapat ditarik kapan saja, pokok deposito saat jatuh tempo. Bunga USDT dihitung per detik dan dapat diklaim kapan saja. Sisanya dibayar saat pencairan.|Гибкий вклад можно снять в любое время, срочный — по окончании срока. Проценты в USDT начисляются каждую секунду и доступны сразу. Остаток выплачивается при погашении.',
+ intro:'活期無鎖定期，定存到期解鎖。利息按秒累計，隨時可領 USDT。定存贖回只補付未領利息。|Flexible principal has no lock. Fixed principal unlocks at maturity. Claim accrued USDT interest anytime. Interest accrues every second. Redemption includes only unpaid interest.|普通預金はロックなし、定期は満期に解除。秒単位のUSDT利息は随時受取可能。満期には未受取分のみ精算。|자유 예금은 잠금 없이, 정기 예금은 만기에 해제됩니다. 초당 쌓인 USDT 이자는 수시로 받고 잔여 이자는 만기 인출 시 받습니다.|Gốc linh hoạt không khóa, gốc có kỳ hạn mở khi đáo hạn. Lãi USDT tính từng giây, nhận bất kỳ lúc nào. Lãi còn lại được trả khi rút gốc đáo hạn.|แบบออมทรัพย์ไม่ล็อกเงินต้น แบบประจำปลดล็อกเมื่อครบกำหนด ดอกเบี้ย USDT คิดรายวินาที รับได้ทุกเมื่อ ส่วนที่เหลือจ่ายเมื่อถอนครบกำหนด|Pokok fleksibel tidak dikunci. Pokok tetap dibuka apabila matang. Faedah USDT dikira setiap saat dan boleh dituntut bila-bila masa. Baki dibayar semasa penebusan.|Pokok fleksibel tidak terkunci, pokok deposito dibuka saat jatuh tempo. Bunga USDT dihitung per detik dan dapat diklaim kapan saja. Sisanya dibayar saat pencairan.|Гибкий вклад без блокировки, срочный разблокируется в конце срока. Проценты в USDT начисляются каждую секунду и доступны сразу. Остаток выплачивается при погашении.',
  month:'個月|mo|か月|개월|tháng|เดือน|bln|bln|мес.',
  amount:'儲蓄金額|Savings amount|預入額|예금액|Số tiền gửi|ยอดฝาก|Amaun|Jumlah|Сумма',
  proposed:'擬定年利率|Proposed rate|予定年率|예정 연이율|APR dự kiến|APR ที่เสนอ|APR cadangan|Usulan APR|Плановая ставка',
  daily:'預計每日利息|Est. daily interest|推定日利|예상 일일 이자|Lãi dự kiến mỗi ngày|ดอกเบี้ยต่อวันโดยประมาณ|Anggaran faedah harian|Estimasi bunga harian|Проценты в день',
  interest:'預計全期利息|Est. full-term interest|期間合計利息|총 예상 이자|Tổng lãi dự kiến|ดอกเบี้ยรวม|Jumlah faedah|Total bunga|Проценты за срок',
  total:'預計本息總額（含已領利息）|Total incl. prior claims|受取済み利息を含む総額|기수령 이자 포함 총액|Tổng gồm lãi đã nhận|รวมดอกเบี้ยที่รับแล้ว|Jumlah termasuk tuntutan|Total termasuk klaim|Всего с учётом выплат',
- anytime:'隨時可取|Withdraw anytime|随時出金可|수시 출금|Rút bất kỳ lúc nào|ถอนได้ทุกเมื่อ|Pengeluaran bila-bila masa|Tarik kapan saja|Снятие в любое время',
+ anytime:'本金無鎖定期|No lock period|ロックなし|잠금 없음|Không khóa|ไม่ล็อก|Tiada kunci|Tanpa penguncian|Без блокировки',
+ liquidity:'本金流動性不足時，須待多簽金庫回補後重試。|If liquidity runs low, retry principal withdrawals after the multisig treasury replenishes the pool.|流動性不足時はマルチシグ金庫からの補充後に元金の出金を再試行してください。|유동성이 부족하면 다중서명 금고에서 충전한 뒤 원금 출금을 다시 시도하세요.|Nếu thiếu thanh khoản, hãy thử rút gốc lại sau khi ví đa chữ ký bổ sung vốn.|หากสภาพคล่องไม่พอ ให้ลองถอนเงินต้นอีกครั้งหลังจากคลังหลายลายเซ็นเติมเงิน|Jika kecairan tidak cukup, cuba keluarkan pokok selepas dana ditambah oleh perbendaharaan berbilang tandatangan.|Jika likuiditas kurang, coba tarik pokok lagi setelah kas multisig mengisi pool.|Если ликвидности недостаточно, повторите вывод после пополнения пула из мультиподписного хранилища.',
+ principal:'存款本金|Total principal|元金合計|원금 합계|Tổng gốc|เงินต้นรวม|Jumlah pokok|Total pokok|Сумма вкладов',
  calc:'計算利息|Calculate interest|利息計算|이자 계산|Tính lãi|คำนวณดอกเบี้ย|Kira faedah|Hitung bunga|Рассчитать проценты',
  second:'每秒預估利息|Est. interest per second|毎秒の推定利息|초당 예상 이자|Lãi mỗi giây|ดอกเบี้ยต่อวินาที|Faedah sesaat|Bunga per detik|Проценты за секунду',
  invalid:'請輸入有效金額|Enter a positive amount|金額を入力|금액 입력|Nhập số tiền|ระบุจำนวนเงิน|Masukkan amaun|Masukkan jumlah|Введите сумму'
@@ -53,7 +55,7 @@ function deck(){
  $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+val('off')+'</small></div>'+
  '<div class="metrics56">'+metric56('unlock',val('flex'),'0 USDT')+metric56('calendar',val('fixed'),'0 USDT')+'</div>'+
- row56(tag('coin',val('earned')),'0 USDT')+
+ row56(tag('wallet',val('principal')),'0 USDT')+row56(tag('coin',val('earned')),'0 USDT')+
  '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div>'+
  '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
 }
@@ -69,6 +71,7 @@ function render(){
  $('saveModes').innerHTML=button(0,glyph56('unlock')+val('flex'),'APR 3.00%',!term)+button(previous,glyph56('calendar')+val('fixed'),'APR 5.91–6.95%',!!term)
  $('saveTerms').innerHTML=months.slice(1).map((m,i)=>button(i+1,m+' '+val('month'),(rates[i+1]/100).toFixed(2)+'%',term===i+1)).join('')
  $('saveLabel').textContent=val('amount')+' · '+(term?val('fixed'):val('flex'))
+ $('liquidityNote').innerHTML=glyph56('alert')+' '+val('liquidity')
  $('saveIntro').textContent=val('intro')
  details()
 }
