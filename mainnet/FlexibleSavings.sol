@@ -10,7 +10,8 @@ import {ReentrancyGuardUpgradeable} from "@openzeppelin/contracts-upgradeable/ut
 /// Candidate only. Single capped, fully prefunded savings period. No loan drawdowns.
 contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, ReentrancyGuardUpgradeable {
     using SafeERC20 for IERC20;
-    IERC20 public constant asset=IERC20(0x55d398326f99059fF775485246999027B3197955);
+    function asset() public view virtual returns(IERC20){return IERC20(0x55d398326f99059fF775485246999027B3197955);}
+    function _network() internal view virtual returns(bool){return block.chainid==56;}
     uint256 public constant APR_BPS=300;
     uint256 private constant SCALE=365 days*10000;
     struct Account { uint256 balance; uint256 last; uint256 scaledCreditPlusOne; }
@@ -28,8 +29,8 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
 
     constructor(){_disableInitializers();}
     function initialize(address governance) external initializer {
-        require(block.chainid==56 && governance.code.length>0,"BSC/governance");
-        require(IERC20Metadata(address(asset)).decimals()==18,"asset");
+        require(_network() && governance.code.length>0,"BSC/governance");
+        require(IERC20Metadata(address(asset())).decimals()==18,"asset");
         __Ownable_init(governance);
         __Ownable2Step_init();
         __UUPSUpgradeable_init();
@@ -60,9 +61,9 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         emit Funded(reserve,limit,end);
     }
     function _pull(uint256 amount) private {
-        uint256 beforeBalance=asset.balanceOf(address(this));
-        asset.safeTransferFrom(msg.sender,address(this),amount);
-        require(asset.balanceOf(address(this))==beforeBalance+amount,"transfer");
+        uint256 beforeBalance=asset().balanceOf(address(this));
+        asset().safeTransferFrom(msg.sender,address(this),amount);
+        require(asset().balanceOf(address(this))==beforeBalance+amount,"transfer");
     }
     function _now() private view returns(uint256){return block.timestamp<end?block.timestamp:end;}
     function _scaled(Account storage a) private view returns(uint256){
@@ -95,7 +96,7 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         _sync(a);
         principal-=amount;
         a.balance-=amount;
-        asset.safeTransfer(msg.sender,amount);
+        asset().safeTransfer(msg.sender,amount);
         emit Withdrawn(msg.sender,amount);
     }
     function claim() external nonReentrant {
@@ -105,7 +106,7 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         require(amount>0,"no interest");
         a.scaledCreditPlusOne-=amount*SCALE;
         reserve-=amount;
-        asset.safeTransfer(msg.sender,amount);
+        asset().safeTransfer(msg.sender,amount);
         emit InterestPaid(msg.sender,amount);
     }
 }

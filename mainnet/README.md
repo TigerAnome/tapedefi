@@ -1,4 +1,4 @@
-# Flexible USDT savings candidate
+# USDT savings candidates
 
 Unreleased. No live proxy, approval or deposit UI. The website calculator uses proposed terms. Fixed deposits remain separate from this implementation.
 
@@ -13,3 +13,11 @@ From the repository root install the locked dependencies with `npm ci --prefix b
 Outstanding before release are real-token fork tests, independent security review, storage layout validation, governance and budget approval, and a withdrawal drill. No wallet should approve or send tokens to a source code address.
 
 The local miner advances by one second after estimation. Immediately after a claim the next transaction may need extra gas for fresh interest accounting. The regression test exercises this case with 30% headroom and separately checks ordinary estimates after time advances. Validate the gas policy with the intended wallet and real token before enabling writes.
+
+## Fixed savings and chain 97 drill
+
+FixedSavings.sol is a separate UUPS candidate. Deposits require a pre-funded interest budget and a principal cap. Each deposit reserves its full simple interest using APR times calendar months divided by 12. The four terms are 1, 3, 6 and 12 months at 591, 658, 675 and 695 basis points. Maturity clamps to the final day of the destination month if necessary. Interest accrues linearly over the actual seconds of the term and can be claimed before maturity. Redemption returns principal plus unpaid interest once. Neither pilot lends out principal. Governance, funding and independent review remain required for both.
+
+Run `node mainnet/fixed.test.cjs` for calendar and upgrade tests. Run `node mainnet/verify97.cjs` with curl available to read back the public drill receipts from savings97.json. Set RPC97 to override the public test endpoint. No signing key is used by the verifier.
+
+SavingsDrill.sol is a test harness only. Chain 97 uses a test token and derived implementations with accelerated fixed locks (150 seconds plus the month count). It exercises paused exits, repeated claims, early redemption rejection, partial and final flexible withdrawals and four fixed redemptions. The fixed test principal totaled 400 and fixed interest totaled 12.4625. These are synthetic tests with no market value. They do not validate production token behavior or replace a mainnet fork test. Do not use drill addresses for production.
