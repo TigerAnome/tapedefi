@@ -80,11 +80,14 @@ input.oninput=()=>updateInput()
 function currentBalance(s){
  return network===56&&wallet&&s&&s.who===wallet&&!bad&&Date.now()/1000-Number(s.now)<=120
 }
+// Wallet amounts use 18 decimals. Floor presets to whole milli-USDT.
+const presetMillis=(balance,percent)=>balance*BigInt(percent)/(100n*10n**15n)
 const ratios=[...$('saveRatios').children]
 for(const btn of ratios)btn.onclick=()=>{
  if(sending||!currentBalance(snap)){paint();return}
  const percent=Number(btn.dataset.ratio)
- input.value=exact(snap.balance*BigInt(percent)/100n).replace(/\.0$/,'')
+ const m=presetMillis(snap.balance,percent)
+ input.value=String(m/1000n)+'.'+String(m%1000n).padStart(3,'0')
  updateInput(percent)
 }
 $('estimate').onclick=()=>{expanded=true;details();if(!amount())input.focus()}
@@ -216,9 +219,9 @@ function paint(){
  const cursor=focused?old.selectionStart:0
  const s=snap,b=s&&(term?s.t:s.f),n=amount(),ready=!bad&&!sending&&s&&s.who===wallet&&!s.stage.startsWith('pending')&&s.stage!=='bind'
  const balance=currentBalance(s)?s.balance:0n
- if(ratio&&(!balance||balance*BigInt(ratio)/100n!==n))ratio=0
+ if(ratio&&(!balance||presetMillis(balance,ratio)*10n**15n!==n))ratio=0
  for(const btn of ratios){
-  btn.disabled=sending||balance*BigInt(btn.dataset.ratio)<100n
+  btn.disabled=sending||!presetMillis(balance,btn.dataset.ratio)
   btn.setAttribute('aria-pressed',String(Number(btn.dataset.ratio)===ratio))
  }
  const act=(k,off=false,id='')=>'<button type="button" class="sa56" data-do="'+k+'" data-id="'+id+'" '+(sending||off?'disabled':'')+'>'+val(k)+'</button>'
