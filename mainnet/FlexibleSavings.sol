@@ -80,6 +80,8 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         a.scaledCreditPlusOne=accrued+1;
         a.last=_now();
     }
+    function _receivePrincipal(uint256 amount) internal virtual {_pull(amount);}
+    function _returnPrincipal(uint256 amount) internal virtual {asset().safeTransfer(msg.sender,amount);}
     function deposit(uint256 amount,uint256 expectedEnd) external nonReentrant {
         require(!paused && expectedEnd==end && block.timestamp<end,"closed");
         require(amount>0 && amount<=cap-principal,"limit");
@@ -87,7 +89,7 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         _sync(a);
         a.balance+=amount;
         principal+=amount;
-        _pull(amount);
+        _receivePrincipal(amount);
         emit Deposited(msg.sender,amount);
     }
     function withdraw(uint256 amount) external nonReentrant {
@@ -96,7 +98,7 @@ contract FlexibleSavings is Ownable2StepUpgradeable, UUPSUpgradeable, Reentrancy
         _sync(a);
         principal-=amount;
         a.balance-=amount;
-        asset().safeTransfer(msg.sender,amount);
+        _returnPrincipal(amount);
         emit Withdrawn(msg.sender,amount);
     }
     function claim() external nonReentrant {

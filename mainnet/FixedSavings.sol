@@ -100,6 +100,8 @@ contract FixedSavings is Ownable2StepUpgradeable, UUPSUpgradeable, ReentrancyGua
     function _maturity(uint256 months) internal view virtual returns(uint256){
         return Calendar.maturity(block.timestamp,months);
     }
+    function _receivePrincipal(uint256 amount) internal virtual {_pull(amount);}
+    function _returnPrincipal(uint256 amount) internal virtual {asset().safeTransfer(msg.sender,amount);}
     function deposit(uint256 amount,uint256 months,uint256 expectedBps) external nonReentrant returns(uint256 id){
         require(!paused && amount>0 && amount<=cap-principal,"paused/amount");
         require(rate(months)==expectedBps,"rate changed");
@@ -112,7 +114,7 @@ contract FixedSavings is Ownable2StepUpgradeable, UUPSUpgradeable, ReentrancyGua
         principal+=amount;
         id=++count;
         positions[id]=Position(msg.sender,amount,block.timestamp,end,reward,0,false);
-        _pull(amount);
+        _receivePrincipal(amount);
         emit Opened(id,msg.sender,amount,months,end,reward);
     }
     // Round the cumulative entitlement down once. Redemption settles every unpaid wei.
@@ -141,7 +143,8 @@ contract FixedSavings is Ownable2StepUpgradeable, UUPSUpgradeable, ReentrancyGua
         p.claimed=p.totalInterest;
         principal-=p.principal;
         due-=rest;
-        asset().safeTransfer(msg.sender,p.principal+rest);
+        _returnPrincipal(p.principal);
+        if(rest>0)asset().safeTransfer(msg.sender,rest);
         emit Redeemed(id,p.principal,rest);
     }
 }
