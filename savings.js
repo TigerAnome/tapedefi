@@ -11,7 +11,7 @@ const t={
  interest:'預計全期利息|Est. full-term interest|期間合計利息|총 예상 이자|Tổng lãi dự kiến|ดอกเบี้ยรวม|Jumlah faedah|Total bunga|Проценты за срок',
  total:'預計本息總額（含已領利息）|Total incl. prior claims|受取済み利息を含む総額|기수령 이자 포함 총액|Tổng gồm lãi đã nhận|รวมดอกเบี้ยที่รับแล้ว|Jumlah termasuk tuntutan|Total termasuk klaim|Всего с учётом выплат',
  anytime:'本金無鎖定期|No lock period|ロックなし|잠금 없음|Không khóa|ไม่ล็อก|Tiada kunci|Tanpa penguncian|Без блокировки',
- liquidity:'本金流動性不足時，須待多簽金庫回補後重試。|If liquidity runs low, retry principal withdrawals after the multisig treasury replenishes the pool.|流動性不足時はマルチシグ金庫からの補充後に元金の出金を再試行してください。|유동성이 부족하면 다중서명 금고에서 충전한 뒤 원금 출금을 다시 시도하세요.|Nếu thiếu thanh khoản, hãy thử rút gốc lại sau khi ví đa chữ ký bổ sung vốn.|หากสภาพคล่องไม่พอ ให้ลองถอนเงินต้นอีกครั้งหลังจากคลังหลายลายเซ็นเติมเงิน|Jika kecairan tidak cukup, cuba keluarkan pokok selepas dana ditambah oleh perbendaharaan berbilang tandatangan.|Jika likuiditas kurang, coba tarik pokok lagi setelah kas multisig mengisi pool.|Если ликвидности недостаточно, повторите вывод после пополнения пула из мультиподписного хранилища.',
+ liquidity:'請稍候，待流動性補充後再試。|Please try again once liquidity is replenished.|流動性の補充後にもう一度お試しください。|유동성이 보충된 후 다시 시도해 주세요.|Vui lòng thử lại sau khi thanh khoản được bổ sung.|โปรดลองอีกครั้งเมื่อมีการเติมสภาพคล่อง|Sila cuba lagi selepas kecairan ditambah.|Silakan coba lagi setelah likuiditas terisi kembali.|Попробуйте снова после пополнения ликвидности.',
  principal:'存款本金|Total principal|元金合計|원금 합계|Tổng gốc|เงินต้นรวม|Jumlah pokok|Total pokok|Сумма вкладов',
  calc:'計算利息|Calculate interest|利息計算|이자 계산|Tính lãi|คำนวณดอกเบี้ย|Kira faedah|Hitung bunga|Рассчитать проценты',
  second:'每秒預估利息|Est. interest per second|毎秒の推定利息|초당 예상 이자|Lãi mỗi giây|ดอกเบี้ยต่อวินาที|Faedah sesaat|Bunga per detik|Проценты за секунду',
@@ -61,7 +61,6 @@ function render(){
  $('saveModes').innerHTML=button(0,glyph56('unlock')+val('flex'),'APR 3.00%',!term)+button(previous,glyph56('calendar')+val('fixed'),'APR 5.91–6.95%',!!term)
  $('saveTerms').innerHTML=months.slice(1).map((m,i)=>button(i+1,m+' '+val('month'),(rates[i+1]/100).toFixed(2)+'%',term===i+1)).join('')
  $('saveLabel').textContent=val('amount')+' · '+(term?val('fixed'):val('flex'))
- $('liquidityNote').innerHTML=glyph56('alert')+' '+val('liquidity')
  $('saveIntro').textContent=val('intro')
  details()
 }
@@ -99,7 +98,7 @@ Object.assign(t,{
  pending:'等待多簽升級|Upgrade pending|更新待ち|업그레이드 대기|Chờ nâng cấp|รออัปเกรด|Menunggu naik taraf|Menunggu peningkatan|Ожидание обновления',
  bind:'等待綁定|Binding pending|連携待ち|연결 대기|Chờ liên kết|รอเชื่อมต่อ|Menunggu pautan|Menunggu koneksi|Ожидание привязки',
  paused:'暫停存款|Deposits paused|入金停止中|입금 중지|Tạm dừng gửi|พักการฝาก|Deposit dijeda|Setoran dijeda|Вклады приостановлены',
- left:'剩餘額度|Remaining capacity|残り枠|남은 한도|Hạn mức còn lại|วงเงินคงเหลือ|Baki had|Sisa kuota|Остаток лимита',
+ unavailableAmount:'此金額暫時無法存入，請調整金額或稍後再試。|This amount is unavailable for deposit. Adjust the amount or try again later.|この金額は現在入金できません。金額を変更するか、後でお試しください。|현재 이 금액은 예치할 수 없습니다. 금액을 변경하거나 나중에 다시 시도해 주세요.|Chưa thể gửi số tiền này. Hãy điều chỉnh số tiền hoặc thử lại sau.|ยังฝากจำนวนนี้ไม่ได้ โปรดปรับยอดหรือลองใหม่ภายหลัง|Jumlah ini tidak dapat didepositkan buat masa ini. Ubah jumlah atau cuba lagi nanti.|Jumlah ini belum dapat disetor. Ubah jumlah atau coba lagi nanti.|Сейчас нельзя внести эту сумму. Измените сумму или повторите попытку позже.',
  pool:'熱池餘額|Hot pool balance|プール残高|풀 잔액|Số dư quỹ|ยอดคงเหลือ|Baki dana|Saldo dana|Баланс пула',
  budget:'利息儲備|Interest reserve|利息準備金|이자 준비금|Quỹ lãi|เงินสำรอง|Rizab faedah|Cadangan bunga|Резерв процентов',
  cutoff:'計息截止|Accrual ends|利息終了|이자 종료|Kết thúc tính lãi|สิ้นสุดดอกเบี้ย|Akhir faedah|Akhir bunga|Конец начисления',
@@ -110,7 +109,6 @@ Object.assign(t,{
  deposit:'確認儲蓄|Confirm deposit|入金確認|입금 확인|Xác nhận gửi|ยืนยันฝาก|Sahkan deposit|Konfirmasi|Внести',
  both:'本息一起提|Withdraw principal + interest|元利引出|원리금 출금|Rút gốc và lãi|ถอนต้นและดอกเบี้ย|Modal dan faedah|Pokok dan bunga|Вклад и проценты',
  availableNow:'當前可提本金|Available principal|引出可能元本|출금 가능 원금|Gốc có thể rút|เงินต้นที่ถอนได้|Modal tersedia|Pokok tersedia|Доступно к выводу',
- refill:'待金庫回補|Awaiting vault refill|補充待ち|보충 대기|Chờ bổ sung|รอเติมเงิน|Menunggu dana|Menunggu dana|Ожидает пополнения',
  twoTx:'兩筆交易 · 先提所填本金，再領全部利息|2 transactions · Entered principal, then all interest|2件 · 指定元本 → 全利息|2건 · 입력한 원금 → 전체 이자|2 giao dịch · Gốc đã nhập → toàn bộ lãi|2 ธุรกรรม · เงินต้นที่ระบุ → ดอกเบี้ยทั้งหมด|2 transaksi · Modal dipilih → semua faedah|2 transaksi · Pokok dipilih → semua bunga|2 транзакции · Указанная сумма → все проценты',
  partial:'本金已取回，利息請另行領取|Principal withdrawn. Claim interest separately.|元本引出済み。利息は別途受取|원금 출금 완료. 이자는 별도 수령|Đã rút gốc. Nhận lãi riêng|ถอนต้นแล้ว รับดอกเบี้ยแยก|Modal dikeluarkan. Tuntut faedah berasingan|Pokok ditarik. Klaim bunga terpisah|Вклад выведен. Получите проценты отдельно',
  waitingTx:'請查核交易狀態，勿重複送出|Check transaction before retrying|再試行前に取引を確認|거래 확인 후 재시도|Kiểm tra giao dịch trước khi thử lại|ตรวจสอบก่อนลองอีกครั้ง|Semak transaksi dahulu|Periksa transaksi dahulu|Проверьте транзакцию перед повтором',
@@ -237,22 +235,22 @@ function paint(){
  $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
  $('pilot').innerHTML=network!==56?'<button class="sa56" data-do="switch">BNB Smart Chain ↗</button>':
  '<div class="chain56">'+tag('vault',status(s))+(bad?'<button data-do="retry">↻</button>':s?'<a target="_blank" rel="noopener" href="'+explorer+'block/'+Number(s.tag)+'">#'+Number(s.tag)+' ↗</a>':'')+'</div>'+
- (s?row56(val('left'),money(b.left))+row56(val('budget'),money(b.reserve))+row56(val('pool'),money(s.hot))+
+ (s?row56(val('budget'),money(b.reserve))+row56(val('pool'),money(s.hot))+
  (!term&&s.end?row56(val('cutoff'),new Date(Number(s.end)*1000).toLocaleString()):'')+
  (wallet?row56(glyph56('wallet')+' '+short(s.who),money(s.balance)):'')+'<small>'+new Date(Number(s.now)*1000).toLocaleString()+'</small>':'')+
  '<div class="refs56">'+link(F,val('flex'))+link(T,val('fixed'))+link(V,'Vault')+'</div>'+
  (wallet&&s&&!s.stage&&n?'<small>'+exact(n)+' USDT · '+(s.allow<n?'Vault '+link(V,short(V)):term?months[term]+' '+val('month'):val('flex'))+'</small>':'')+
- (ready&&currentBalance(s)&&!s.stage&&!b.paused&&n>s.balance?'<div class="lowBalance56" role="status">'+val('lowBalance')+'</div>':'')+
+ (ready&&currentBalance(s)&&!s.stage&&!b.paused&&(n>s.balance||n>b.left)?'<div class="lowBalance56" role="status">'+val(n>s.balance?'lowBalance':'unavailableAmount')+'</div>':'')+
  (!wallet?act('connect'):s&&!s.stage&&!b.paused?depositControl(s,n):'')
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+status(s)+'</small></div>'+
  '<div class="metrics56">'+metric56('unlock',val('flex'),moneyIf(s?.flex))+metric56('calendar',val('fixed'),moneyIf(fixed))+'</div>'+
  row56(tag('wallet',val('principal')),moneyIf(s&&s.flex+fixed))+row56(tag('earn',val('earned')),moneyIf(s&&s.earned+due))+
  (s&&wallet?((s.flex||s.earned)?'<div class="position56">'+val('flex')+row56(val('earned'),money(s.earned)) +
- (s.flex?row56(val('availableNow'),money(max,18))+(max<s.flex?row56(val('refill'),money(s.flex-max,18)):'')+
+ (s.flex?row56(val('availableNow'),money(max,18))+
  '<label class="amount56">'+val('withdraw')+'<input inputmode="decimal" id="principal56" autocomplete="off" '+(!ready||!max?'disabled':'')+'> USDT</label><div id="withdrawRatios"></div>':'')+
- act('collect',!ready||!s.earned)+act('withdraw',!ready||!max)+act('both',!ready||!max||!s.earned)+
+ act('collect',!ready||!s.earned)+act('withdraw',!ready||!s.flex)+act('both',!ready||!s.flex||!s.earned)+
  '<small class="steps56">'+val('twoTx')+'</small>'+'</div>':'')+
- s.positions.map(r=>'<div class="position56">'+row56(val('fixed')+' #'+r.id,money(r.n))+row56(val('earned'),money(r.due))+row56(val('unlock'),'<span data-end="'+r.end+'"></span>')+act('collect',!ready||!r.due,r.id)+act(r.due?'both':'withdraw',!ready||s.now<r.end||s.liquid<r.n,r.id)+'</div>').join(''):'')+
+ s.positions.map(r=>'<div class="position56">'+row56(val('fixed')+' #'+r.id,money(r.n))+row56(val('earned'),money(r.due))+row56(val('unlock'),'<span data-end="'+r.end+'"></span>')+act('collect',!ready||!r.due,r.id)+act(r.due?'both':'withdraw',!ready||s.now<r.end,r.id)+'</div>').join(''):'')+
  '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div><div id="positionMsg" role="status"></div>'+
  '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
  $('positionMsg').innerHTML=notice
@@ -280,8 +278,8 @@ function paint(){
   function validate(){
    for(const btn of presets.children)btn.setAttribute('aria-pressed',String(Number(btn.dataset.percent)===withdrawRatio))
    const x=amount(el)
-   el.setAttribute('aria-invalid',String(!!el.value&&(!x||x>max)))
-   for(const k of ['withdraw','both'])$('mySavings').querySelector('[data-id=""][data-do="'+k+'"]').disabled=!ready||!x||x>max||(k==='both'&&!s.earned)
+   el.setAttribute('aria-invalid',String(!!el.value&&(!x||x>s.flex)))
+   for(const k of ['withdraw','both'])$('mySavings').querySelector('[data-id=""][data-do="'+k+'"]').disabled=!ready||(!x&&!!max)||x>s.flex||(k==='both'&&!s.earned)
   }
   validate()
   if(focused&&!sending){el.focus({preventScroll:true});el.setSelectionRange(cursor,cursor)}
@@ -360,7 +358,13 @@ async function action(e){
     cal=r?data('379607f5',r.id):data('4e71d92d');label='≈ '+exact(due)+' USDT'
    }else if(k==='withdraw'||k==='both'){
     const x=r?r.n:x0
-    if(!x||x>s.liquid||(r?s.now<r.end:x>s.flex)||(!r&&k==='both'&&!s.earned))throw Error()
+    if((r?s.now<r.end:x>s.flex)||(!r&&k==='both'&&!s.earned))throw Error()
+    if(x>s.liquid||(!x&&s.flex&&!s.liquid)){
+     outcome='liquidity'
+     notify(val(outcome))
+     return
+    }
+    if(!x)throw Error()
     cal=r?data('db006a75',r.id):data('2e1a7d4d',x)
     label=exact(x)+' USDT'
    }else throw Error()
@@ -393,7 +397,7 @@ async function action(e){
     if(done){input.value='';ratio=0;details()}
    }
    const result=val(!account&&outcome==='ok'?(done?'deposited':'authorized'):outcome)+' '+receipts.map(h=>'<a target="_blank" rel="noopener" href="'+explorer+'tx/'+h+'">'+short(h)+' ↗</a>').join(' ')
-   if(account)notice=result
+   if(account)notice=outcome==='liquidity'?'':result
    else msg().innerHTML=result
   }
   paint()
