@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "chainId": "56",
+  "createdAt": 1798036176134,
+  "meta": {
+    "name": "TAPEDEFI | PAUSE new deposits",
+    "description": "Stop new deposits and loan draws. Existing claims and withdrawals remain available subject to liquidity.",
+    "createdFromSafeAddress": "0x0469c250f4f6134266B8d17762b576abBF7f0663"
+  },
+  "transactions": [
+    {
+      "to": "0x74cC116d2f2cBe6092443Da34251fc3A1AF58287",
+      "value": "0",
+      "data": "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xe5f6f66B28E3e15e85D496F34EAA275E168658C0",
+      "value": "0",
+      "data": "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0x4Db1307eD52164398153Ad6742e39FaAbA480aa9",
+      "value": "0",
+      "data": "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}
