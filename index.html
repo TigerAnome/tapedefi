@@ -262,12 +262,13 @@ html[lang=en] #tools #walletBtn .fullLabel{display:inline}
 #community h2:before,#community h2:after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,#54f5b3aa)}
 #community h2:after{transform:rotate(180deg)}
 #community .brands,#community .socials{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 40px}
-#community .brands a,#community .socials span{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font:600 15px/1.35 Arial,sans-serif;white-space:nowrap}
+#community .brands a,#community .socials :is(span,a){display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font:600 15px/1.35 Arial,sans-serif;white-space:nowrap}
 #community .brands a{padding:21px 0;background:linear-gradient(135deg,#101d19,#0a100f);border:1px solid #233c32;border-radius:15px;transition:border-color .2s,color .2s}
 #community .brands a:is(:hover,:focus-visible){border-color:var(--g);color:var(--g)}
 #community img{width:38px;height:38px;object-fit:contain;border-radius:9px}
 #community .socials{grid-template-columns:repeat(5,minmax(0,1fr));max-width:610px;margin:0 auto;gap:0}
-#community .socials span{color:#c1cfca;font-size:13px;font-weight:400}
+#community .socials :is(span,a){color:#c1cfca;font-size:13px;font-weight:400}
+#community .socials a:is(:hover,:focus-visible){color:var(--g)}
 #community .socials img{width:25px;height:25px;border-radius:4px}
 #community .socials img{filter:url(#mintSocial)}
 #community .socials img[src$="debox.png"]{filter:url(#mintBox)}
@@ -282,7 +283,7 @@ footer a:hover svg{transform:translateY(-3px)}
  #community .brands{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:30px}
  #community .brands a{font-size:clamp(11px,3.1vw,14px);padding:16px 0;border-radius:12px}
  #community img{width:32px;height:32px}
- #community .socials span{font-size:clamp(10px,2.7vw,13px);gap:7px}
+ #community .socials :is(span,a){font-size:clamp(10px,2.7vw,13px);gap:7px}
  footer.flex{padding:23px 0;gap:9px}
 
 }
@@ -379,7 +380,7 @@ footer a:hover svg{transform:translateY(-3px)}
 </defs></svg>
 <div class="socials">
 <span><img src="./icons/medium.svg" alt="">Medium</span>
-<span><img src="./icons/tapetape.svg" alt="">TapeTape</span>
+<a href="https://i.tapetape.org/#a=key%3A0x376f931b18b9c6da3f54cf7e15582dd2667a52c9%40relay1.taperelay.com%3A4246&amp;n=TapeDefi&amp;t=JP58zsV3ku8XeXNmqlnT5Q&amp;g=g2-eb84b03b1c684eb1136c6b210a3188f0&amp;gn=TapeDefi&amp;h=key%3A0x50c668bf38f9a827b1e44dbd37ca851786e7830b%40relay1.taperelay.com%3A4246" target="_blank" rel="noopener noreferrer"><img src="./icons/tapetape.svg" alt="">TapeTape</a>
 <span><img src="./icons/youtube.svg" alt="">YouTube</span>
 <span><img src="./icons/telegram.svg" alt="">Telegram</span>
 <span><img src="./icons/debox.png" alt="">DeBox</span>
