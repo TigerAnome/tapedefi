@@ -42,12 +42,12 @@ function loadWallet(id){
     $('chainBtn').title=n.chainName;
     $('chainBtn').setAttribute('aria-label',tr('切換網絡')+' · '+n.chainName);
     for(const id of [56,196])$('net'+id).setAttribute('aria-pressed',String(network===id));
-    $('walletBtn').innerHTML=on?short(wallet):'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg>'+tr('連接');
-    $('walletBtn').setAttribute('aria-label',on?tr('已連接錢包')+' '+wallet:tr('連接錢包'));
+    $('walletBtn').innerHTML=on?tr('斷開連接'):'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg>'+tr('連接');
+    $('walletBtn').setAttribute('aria-label',on?tr('斷開連接')+' '+wallet:tr('連接錢包'));
     $('walletBtn').title=on?wallet:tr('連接錢包');
     show('demoLabel','· '+n.chainName);
     show('netHint',on?tr('已連接錢包'):'BSC / X Layer');
-    show('connect',tr(on?'斷開連接':'連接錢包'));
+
   }
   $('choices').innerHTML=names.map((n,i)=>'<button lang="'+(i?codes[i]:'zh-HK')+'" aria-label="'+n+'">'+flag(i)+n+'</button>').join('');
   Array.from($('choices').children).forEach((b,i)=>b.onclick=()=>{
@@ -92,7 +92,7 @@ function loadWallet(id){
     const p=connected()?provider:(window.bitkeep?.ethereum||window.bitget?.ethereum||window.okxwallet||window.ethereum);
     if(!p?.request){notify(tr('請在錢包瀏覽器中打開本站'));return}
     const switching=connected();busy=true;++epoch;notify(tr('請在錢包中確認'),true);
-    const lockButtons=['walletBtn','chainBtn','connect','current'];
+    const lockButtons=['walletBtn','chainBtn','current'];
     lockButtons.forEach(x=>$(x).disabled=true);
     try{
       if(!switching)await p.request({method:'eth_requestAccounts'});
@@ -107,8 +107,8 @@ function loadWallet(id){
       if(connected())sync(p);
     }
   }
-  $('connect').onclick=()=>{if(connected()){++epoch;loadWallet('')}else requestWallet(network)};
-  $('walletBtn').onclick=()=>{if(connected())location.hash='account';else requestWallet(network)};
+
+  $('walletBtn').onclick=()=>{if(connected()){++epoch;closeMenus();$('toast').hidden=true;loadWallet('')}else requestWallet(network)};
   for(const id of [56,196])$('net'+id).onclick=()=>{
     closeMenus();if(network===id)return;
     if(connected())requestWallet(id);
