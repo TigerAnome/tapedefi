@@ -1,6 +1,10 @@
 # USDT savings candidates
 
-Unreleased. No live proxy, approval or deposit UI. The website calculator uses proposed terms. Fixed deposits remain separate from this implementation.
+BSC mainnet pilot deployed paused at block 141029934. No deposits are open. See pilot56.json for the six receipts and bytecode hashes. Three ERC1967 proxies are owned by the treasury Safe. At deployment the fixed cap was 100 USDT, the flexible cap was unset pending start, and the lending cap was zero.
+
+The unsigned bind56.json draft contains exactly two zero-value calls to bind the flexible and fixed proxies to the same PrincipalVault. Before signing, recheck chain 56, both proxy implementations, owner, paused status, empty vault links, zero principal and the target vault address against the deployment record. Both calls were simulated individually with eth_call from the Safe. This does not test the signing UI or execute the batch. Never use direct token transfers to fund interest or create deposits. Independent review and separate funding and launch decisions are outstanding.
+
+## Original standalone designs and historical testing
 
 The candidate uses a UUPS proxy initialized atomically with a governance contract. An upgrade can change the implementation and therefore control all funds. A contract-address check does not verify signers, quorum or a timelock. Confirm these independently before deployment. A pause blocks new deposits while existing withdrawals and claims remain open.
 
@@ -22,7 +26,7 @@ Run `node mainnet/fixed.test.cjs` for calendar and upgrade tests. Run `node main
 
 SavingsDrill.sol is a test harness only. Chain 97 uses a test token and derived implementations with accelerated fixed locks (150 seconds plus the month count). It exercises paused exits, repeated claims, early redemption rejection, partial and final flexible withdrawals and four fixed redemptions. The fixed test principal totaled 400 and fixed interest totaled 12.4625. These are synthetic tests with no market value. They do not validate production token behavior or replace a mainnet fork test. Do not use drill addresses for production.
 
-## Routed 70/30 candidate, unreleased
+## Routed 70/30 design
 
 Use fresh RoutedFlexible and RoutedFixed proxies with a shared PrincipalVault proxy. Do not migrate an active pool by switching implementations. Both savings books keep their own interest tokens. Only user principal is routed. The original savings97.json chain 97 drill predates this change. Its original sources are in commit 4e6726eb0f582069be1d6ba516fd87529381a6a4.
 

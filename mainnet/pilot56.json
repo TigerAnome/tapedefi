@@ -1,0 +1,76 @@
+{
+  "chainId": 56,
+  "deployer": "0x799873Fce91879336aC014A8b1Fe5c92BcAA920D",
+  "governance": "0x0469c250f4f6134266B8d17762b576abBF7f0663",
+  "treasury": "0x0469c250f4f6134266B8d17762b576abBF7f0663",
+  "block": 141029934,
+  "blockHash": "0x97bf0ba36ee8442abee0f79f0093844163cdc9a160138014425c9b03865c8729",
+  "pausedAtDeployment": true,
+  "boundAtDeployment": false,
+  "loanCapAtDeployment": "0",
+  "fixedCapUSDT": "100",
+  "plannedFlexibleCapUSDT": "100",
+  "deploymentCostBNB": "0.0003224098",
+  "contracts": [
+    {
+      "hash": "0x142d083a80616b528dd4ee3857b2077e45afbe8881271668c07bca2b981f0fd8",
+      "addr": "0xc44B749437e706Dc2bc1f3A8d3fB7d84D9962E49",
+      "block": 141029803,
+      "gas": 1761875,
+      "price": 50000000,
+      "name": "RoutedFlexible",
+      "creationHash": "0x872b465c8ca04ad0546e0fc4c8e05c928b792c8ddf45737f7ef9f78a0b311f62",
+      "runtimeHash": "0x6470396f610ee26d67bdbab9cfe18163a23c3155fd1bd5688b5727f876e4f1ba"
+    },
+    {
+      "hash": "0x366507c899efac06dd93a839cb098f0bc89811a0323bf882f17150a3fa9e2085",
+      "addr": "0xe5f6f66B28E3e15e85D496F34EAA275E168658C0",
+      "block": 141029829,
+      "gas": 236401,
+      "price": 50000000,
+      "name": "ERC1967Proxy",
+      "creationHash": "0x88c21add42fa2638fba69d8e378c9d9e8f1ed20d155d3eb16f1c03b2c5050632",
+      "runtimeHash": "0x9311c7281c5c4743bf7e66eda81ec852eda5d1c7b79a6e099c60176c390cdbea"
+    },
+    {
+      "hash": "0x64a6ef2fb41da802513b39143de876167bc8532b86405d5d3194cc134a223406",
+      "addr": "0x9888671a2506b55f2E20C99b7FcB0DF04686b24F",
+      "block": 141029851,
+      "gas": 2005743,
+      "price": 50000000,
+      "name": "RoutedFixed",
+      "creationHash": "0xc35b4d3b34c5bb148c1c442c7328020e9344e894d3bddcef6baf7ff33b79d0aa",
+      "runtimeHash": "0x1531feff1368787187483da516670680958a447b10f74a34929141c9e5a882fe"
+    },
+    {
+      "hash": "0x86c38d0dc5f0f31408a9256499fe801282022b0bb83a6a94258f7f168d3abeff",
+      "addr": "0x4Db1307eD52164398153Ad6742e39FaAbA480aa9",
+      "block": 141029879,
+      "gas": 258950,
+      "price": 50000000,
+      "name": "ERC1967Proxy",
+      "creationHash": "0x002432a583a1606b2682d396be0003a7ccdbeaad8c546fefc1f7e5aed74aeeb3",
+      "runtimeHash": "0x9311c7281c5c4743bf7e66eda81ec852eda5d1c7b79a6e099c60176c390cdbea"
+    },
+    {
+      "hash": "0x721b56322cc2745d50b3752850bfbc88fc448963d265396eca66c11061b4fa4a",
+      "addr": "0xa9c48925e500fF7080FEE9c673A46e8C586f31a0",
+      "block": 141029907,
+      "gas": 1834301,
+      "price": 50000000,
+      "name": "PrincipalVault",
+      "creationHash": "0xdcc3ff3d062849858420d9701b914cea68ed0cc18c8641273216892afaa2da22",
+      "runtimeHash": "0x497bda1eb67e52166bac85cd9ea0341fcf58d8a2b4214c8fc4c720f3f576d5c1"
+    },
+    {
+      "hash": "0xcaa81fa582b79888d82b313b8533749d14f067754b954e2da03f3a1eacea8551",
+      "addr": "0x74cC116d2f2cBe6092443Da34251fc3A1AF58287",
+      "block": 141029934,
+      "gas": 350926,
+      "price": 50000000,
+      "name": "ERC1967Proxy",
+      "creationHash": "0x2b7dc2a0f066b6263716bc163edece478d1bf884dda3a57811ded477dd8feaf3",
+      "runtimeHash": "0x9311c7281c5c4743bf7e66eda81ec852eda5d1c7b79a6e099c60176c390cdbea"
+    }
+  ]
+}
