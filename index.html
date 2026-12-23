@@ -341,13 +341,13 @@ footer a:hover svg{transform:translateY(-3px)}
 <aside id="vaultBanner" class="vBanner"></aside>
 <section class="section" id="borrow"><div><div class="tag"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-lock"/></svg>01 / BORROW</div><h3><span class="socket"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chip"/></svg></span>抵押借貸</h3><p>將 BEM 或礦機 NFT 存入抵押合約，從儲蓄池借出 USDT、BNB 或 BEM。</p><div class="flow"><div><span class="socket"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chip"/></svg></span>抵押資產</div><svg class="wire" viewBox="0 0 80 30" aria-hidden="true"><path d="M0 8h18l7 7h28l7-7h20M0 21h14l6 6h41l6-6h13"/><circle cx="3" cy="8" r="2"/><circle cx="77" cy="8" r="2"/><path d="M37 10l5 5-5 5"/></svg><div><span class="socket"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-lock"/></svg></span>鎖入合約</div><svg class="wire" viewBox="0 0 80 30" aria-hidden="true"><path d="M0 8h18l7 7h28l7-7h20M0 21h14l6 6h41l6-6h13"/><circle cx="3" cy="8" r="2"/><circle cx="77" cy="8" r="2"/><path d="M37 10l5 5-5 5"/></svg><div><span class="socket"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg></span>借入資金</div></div>
 <div class="rule"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-percent"/></svg>最多可借開倉認可估值的 70%</div><div class="rule"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-chip"/></svg>計劃支持抵押期間挖礦，借款年息 8%</div><div class="rule"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-alert"/></svg>認可估值跌至開倉時的 80% 或以下可觸發回收</div>
-<details open id="miner-valuation"><summary>礦機估值標準</summary>
+<div id="podMonitor"></div><details open id="miner-valuation"><summary>礦機估值標準</summary>
 <div>單位日產能價格 = 礦機價格 ÷ 每日有效 BEM 產量。即市場上每 1 BEM/天 的產能值多少 BNB。</div>
 <p><strong>礦機參考估值 = 每日有效 BEM 產量 × 單位日產能參考價。</strong></p>
 <div>0.0131 BEM/day × 8 = <strong>0.1048 BNB</strong></div>
 <div>0.6122 BEM/day × 8 = <strong>4.8976 BNB</strong></div>
 <p>模擬成交中位數，扣除流動性及風險折扣各 10%。掛單不保證成交。</p>
-<a href="./bsc-test/?v=capacity2">BSC · <span>測試網</span> ↗</a> ·
+<a href="./bsc-test/?v=dynamic3">BSC · <span>測試網</span> ↗</a> ·
 <a href="https://tapeout.market/markets?type=circuits" target="_blank" rel="noopener noreferrer">市場數據來源</a> · <a href="https://tapeout.market/mining" target="_blank" rel="noopener noreferrer">估值公式來源</a>
 </details>
 <details><summary>清算和挖礦規則</summary>開倉認可估值 30 USDT，最高借 21 USDT。現值 ≤ 24 USDT 可回收，與實際借款額無關。<br>BEM 適用相同的清算閾值。兩款礦機均為示例，合約地址、託管後挖礦與收益歸屬仍待驗證。</details></div>
@@ -443,7 +443,7 @@ for(const row of [["礦機估值標準","Miner valuation method","マイニン�
     displayed=eligible()?[...live,...(data.archive||[])]:[];
     const totals={locked:live.length,daily:0,pending:0,balance:0,total:0,paid:0};
     for(const p of displayed){const s=snapshot(p,t);for(const k of metrics)totals[k]+=s[k]}
-    $('vaults').innerHTML='<div class="vHead"><div><small>'+mode()+'</small><h2>'+v('title')+'</h2></div>'+
+    $('vaults').innerHTML='<a style="color:#59efb5" href="./bsc-test/?v=dynamic3#vaultList">BSC Testnet · BEM Vaults ↗</a><div class="vHead"><div><small>'+mode()+'</small><h2>'+v('title')+'</h2></div>'+
       (eligible()?'<button data-v="refresh">'+v('refresh')+' ↻</button>':'')+'</div>'+
       (!eligible()?'<p>'+v('only')+'</p>':'<p>'+v('note')+'</p><p>'+when(t)+'</p><div class="vTotals">'+Object.entries(totals).map(([k,n])=>'<div>'+v(k)+'<b>'+(k==='locked'?n:bem(n))+'</b></div>').join('')+'</div>'+
       (displayed.length?'<div class="vGrid">'+displayed.map((p,i)=>vaultCard(p,i,t)).join('')+'</div>':'<p>'+tr('無記錄')+' · <a href="#borrow">'+tr('抵押借貸')+' →</a></p>'));
@@ -730,4 +730,4 @@ for(const row of [["礦機估值標準","Miner valuation method","マイニン�
   loadWallet(wallet);route();addEventListener('hashchange',route);
   setInterval(()=>{if(!$('account').hidden)tick()},1000);
 })();
-</script><script src="./wheel.js?v=vault1"></script></body></html>
+</script><script src="./wheel.js?v=vault1"></script><script src="./pod.js?v=dynamic3"></script></body></html>

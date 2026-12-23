@@ -1,19 +1,25 @@
 'use strict';
 const $=id=>document.getElementById(id),wallet=window.okxwallet?.request?window.okxwallet:window.ethereum;
-const rpc=(method,...params)=>wallet.request({method,params});
+async function rpc(method,...params){
+ const result=wallet.request({method,params});
+ if(!['eth_call','eth_getBlockByNumber','eth_blockNumber','eth_chainId'].includes(method))return result;
+ let timer
+ try{return await Promise.race([result,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('RPC timeout')),12000))])}
+ finally{clearTimeout(timer)}
+}
 const say=s=>$('status').textContent=s;
 const explorer='https://testnet.bscscan.com/';
 let deployPrice,user,manifest,ctx,busy=false,feeCap,netReady=false;
 // Pin the verified chain-97 Sandbox (not the factory or an implementation) at release.
 const sharedRoot='0x3c7ac9ab86260c6eb1443817822d9679c9b54e40';
 const operator= new URLSearchParams(location.search).get('operator')==='1';
-const adminActions=['deploy','restore','quote','params','mint','recover'];
+const adminActions=['deploy','restore','quote','params','mint'];
 $('shared').hidden=operator;
 $('deployBox').hidden=!operator||!!sharedRoot;
 if(operator&&!sharedRoot){
  $('purpose').textContent='Project deployment only · Use the same dedicated administrator wallet throughout. Test assets only. Do not deploy again for other users.';
 }else{
- if(!operator)for(const id of ['market','mint','recover','recoveryNote'])$(id).hidden=true;
+ if(!operator)for(const id of ['market','mint'])$(id).hidden=true;
  $('connect').disabled=!sharedRoot;
  if(sharedRoot)$('availability').textContent='Connect to use the shared pool and lending contracts. Test assets only.';
  document.querySelectorAll('#console h2').forEach(el=>el.textContent=el.textContent.replace(/^\d+\s+/,''));
@@ -51,7 +57,12 @@ function bind(id,action){
  $(id).onclick=async()=>{
    if(busy||(sharedRoot&&['deploy','restore'].includes(id))||(!operator&&adminActions.includes(id)))return;
    busy=true;const b=$(id);b.disabled=true;
-   try{if(id!=='connect')await guard();await action()}
+   try{if(id!=='connect')await guard();
+     if(ctx&&!['connect','read','refresh','readDeposit'].includes(id)){
+       if(['approve','borrow','recover'].includes(id))await watch();
+       else void watch()
+     }
+     await action()}
    catch(e){if(e.walletStage){say(e.message);return}say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
    finally{busy=false;b.disabled=id==='borrow'&&!lastValue;$('deploy').disabled=!netReady||!!ctx}
  };
@@ -108,7 +119,7 @@ async function send(to,input,step){
    const field=input.startsWith('0xe58f8ef4')?'loanId':input.startsWith('0xe2bbb158')?'depositId':null;
    if(field&&log){$(field).value=BigInt(log.topics[1]).toString();try{localStorage.setItem(key()+sharedRoot+field,$(field).value)}catch{}}
  }
- if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh()}
+ if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh().catch(()=>say('Confirmed · Refresh unavailable'))}
  return r;
 }
 async function restore(hash){
@@ -141,7 +152,7 @@ async function refresh(){
  $('ltv').textContent=fmt(ltv,2)+'%';$('line').textContent=fmt(line,2)+'%';$('apr').textContent=fmt(apr,2)+'%';
  $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Deposits '+d+' · Loans '+n;
  $('position').textContent='';
- await updateValue();
+ void watch();await updateValue();
  if($('depositId').value)await showDeposit();
 
 }
@@ -189,7 +200,7 @@ bind('connect',async()=>{
    $('addresses').replaceChildren();
    for(const [k,a] of Object.entries({root:sharedRoot,...ctx}))link($('addresses'),'address',a,k+' · '+a);
    await refresh();
-   $('shared').hidden=true;$('console').hidden=false;say('Connected to the shared test pool.');
+   $('shared').hidden=true;$('console').hidden=false;say('Connected to the shared test pool.');if(location.hash==='#vaultList')$('vaultList').scrollIntoView();
    return;
  }
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
@@ -231,10 +242,11 @@ bind('redeem',()=>send(ctx.pool,data('db006a75',value('depositId'))));
 bind('quote',()=>send(ctx.lending,'0x9fb2fff4'));
 bind('params',async()=>send(ctx.lending,data('c0324c77',value('ratio',2),await read(ctx.lending,'57ded9c9'))));
 bind('mint',()=>send(ctx.miner,data('7638fc6d',user,value('token'),870000,1,1)));
-bind('approve',()=>send(ctx.miner,data('095ea7b3',ctx.lending,value('token'))));
-let lastValue,requestNo=0,delay;
-async function valuation(id){
- const v=words(await rpc('eth_call',{to:ctx.lending,data:data('ac0a8aa0',id)},'latest'));
+bind('approve',async()=>{const id=value('token');if(!(await valuation(id))[11])throw Error('Valuation unavailable');await send(ctx.miner,data('095ea7b3',ctx.lending,id))});
+let lastValTime='',lastValue,requestNo=0,delay;
+async function valuation(id,tag){
+ if(!tag)tag=(await pinned()).number;
+ const v=words(await rpc('eth_call',{to:ctx.lending,data:data('ac0a8aa0',id)},tag));
  if(v.length!==13)throw Error('Unsupported valuation contract');
  return v;
 }
@@ -246,14 +258,16 @@ async function updateValue(){
  if(!ctx||!/^\d+$/.test($('token').value))return clearValue('Select a test miner to see its valuation.');
  const id=value('token');
  try{
-  const v=await valuation(id);
+  const block=await pinned(),v=await valuation(id,block.number);
   if(seq!==requestNo||$('token').value!==String(id))return;
   const [daily,unit,ref,accepted,limit,trigger,time,fx,liq,risk,rev,usable,terms]=v;
   const date=t=>new Date(Number(t)*1000).toLocaleString();
   const metric=(label,val)=>'<div><span>'+label+'</span><b>'+val+'</b></div>';
+  lastValTime=date(BigInt(block.timestamp));
   $('metrics').innerHTML=metric('Effective daily output',fmt(daily,8)+' BEM/day')+
     metric('Unit price · BNB per BEM/day',unit?fmt(unit,18):'—')+
     metric('Miner reference',usable?fmt(ref,18)+' BNB':'—')+
+    metric('Market reference',usable?fmt(ref*fx/10n**18n)+' USDT':'—')+
     metric('BNB / USDT',fmt(fx))+
     metric('Liquidity / risk discounts',fmt(liq,2)+'% / '+fmt(risk,2)+'%')+
     metric('Accepted collateral',usable?fmt(accepted)+' USDT':'—')+
@@ -263,10 +277,82 @@ async function updateValue(){
   lastValue=usable?{id,terms}:null;
   $('borrow').disabled=!usable;
   $('feed').textContent=usable?'Manual test data · Valid until '+date(time+3600n)+'. Recovery uses the opening valuation.':'Borrowing unavailable. Check eligibility and quote freshness. You can still repay.';
- }catch(e){if(seq===requestNo)clearValue('Valuation unavailable. Refresh to retry. Repayment remains available.')}
+ }catch(e){if(seq===requestNo)clearValue('Stale · last success '+(lastValTime||'—')+' · Repayment remains available.')}
 }
 $('token').oninput=()=>{requestNo++;clearValue('Checking miner…');clearTimeout(delay);delay=setTimeout(updateValue,300)};
-setInterval(()=>{if(ctx&&!busy&&!document.hidden)updateValue()},15000);
+const warnings={declineBps:1500n,nearBps:500n};
+let riskSeq=0,previousH,lastSuccess=''
+async function pinned(){
+ const block=await rpc('eth_getBlockByNumber','latest',false)
+ if(!block||!Number(block.timestamp)||Math.abs(Date.now()-Number(block.timestamp)*1000)>120000||!await is97())throw Error('Stale RPC')
+ return block
+}
+const atBlock=async(tag,to,fn,...args)=>words(await rpc('eth_call',{to,data:data(fn,...args)},tag))
+function riskLabel(s,v,p,open,held){
+ if(s[0]!==1n||!s[5]||s[6]||!held)return ['#ff8885','Ineligible · review required']
+ if(!v[11])return ['#ffc768','Valuation unavailable · borrowing and recovery paused']
+ if(v[3]<=p[6])return ['#ff8885','Recovery threshold reached']
+ if(!open||s[7]*10000n<=open*(10000n-warnings.declineBps)||v[3]*10000n<=p[6]*(10000n+warnings.nearBps))return ['#ffc768','Output down or near trigger']
+ return ['#54efb2','Normal']
+}
+async function watch(){
+ if(!ctx)return
+ const n=++riskSeq,l=ctx.lending,m=ctx.miner
+ let timeout
+ const load=async()=>{
+  const b=await pinned(),at=(to,fn,...args)=>atBlock(b.number,to,fn,...args)
+  const one=async(...args)=>(await at(...args))[0]
+  const [feed,total]=await Promise.all([one(l,'3241992a').then(addr),one(l,'06661abd')])
+  const [daily,vh,uh,bps]=await Promise.all(['827c049e','bbb82d89','4e2b162e','f9af2f09'].map(fn=>one(feed,fn)))
+  const fragment=document.createDocumentFragment()
+  const h=vh+uh,stamp=new Date(Number(b.timestamp)*1000).toLocaleString()+' · #'+BigInt(b.number)
+  const net=document.createElement('p')
+  net.textContent=fmt(daily,8)+' BEM/day · Verified '+vh+' H ('+fmt(10000n-bps,2)+'%) · Unverified '+uh+' H ('+fmt(bps,2)+'%) · Δ '+(previousH==null?'—':h-previousH+' H')
+  fragment.append(net)
+  let found=0
+  for(let end=total;end>0n;end-=6n){
+   const rows=await Promise.all(Array.from({length:Number(end>6n?6n:end)},async(_,i)=>{
+    const id=end-BigInt(i),p=await at(l,'99fbab88',id)
+    if(p.length!==10)throw Error('Bad position')
+    if(addr(p[0])!==user)return
+    const token=p[1],vault=addr(p[2]),active=p[9]===1n
+    const balance=await one(ctx.bem,'70a08231',vault)
+    if(!active&&!balance)return
+    const card=document.createElement('article')
+    const line=text=>{const div=document.createElement('div');div.textContent=text;card.append(div);return div}
+    line('Loan #'+id+' · NFT #'+token+' · '+fmt(balance,8)+' BEM in vault')
+    link(card,'address',vault,'Vault · '+vault)
+    if(active){
+     const [s,v,open,owner,pending]=await Promise.all([at(feed,'b3e98ae8',token),valuation(token,b.number),one(l,'75c7f483',id),one(m,'6352211e',token).then(addr),one(m,'af6e6238',token)])
+     if(s.length!==8)throw Error('Monitor')
+     const [color,risk]=riskLabel(s,v,p,open,owner===vault)
+     line(risk).style.color=color
+     line(['Idle','Mining','Revoked','Cooling','Stopped'][Number(s[0])]+' · '+(s[5]?'Verified':s[6]?'Unverified':'No pool')+' · '+(s[5]+s[6])+' H · Optimal '+(s[1]?'✓':'×'))
+     line('NAND / Latch '+s[2]+' / '+s[3]+' · Bonus '+s[4]+' H')
+     line('Output '+fmt(s[7],8)+' · Opening '+(open?fmt(open,8):'—')+' BEM/day')
+     line('Pending '+fmt(pending,8)+' BEM · Test reward ledger')
+     line('Reference '+(v[11]?fmt(v[2]*v[7]/10n**18n):'—')+' · Accepted '+(v[11]?fmt(v[3]):'—')+' USDT')
+     line('Opening '+fmt(p[4])+' · Trigger '+fmt(p[6])+' USDT · Estimated sale proceeds unknown')
+     link(card,'address',m,'Collection · '+m);link(card,'address',owner,'Holder · '+owner)
+    }
+    const btn=document.createElement('button');btn.textContent='Manage #'+id;btn.onclick=()=>{$('loanId').value=id.toString();$('read').click();$('loanId').scrollIntoView({block:'center'})};card.append(btn)
+    return card
+   }))
+   for(const card of rows)if(card){found++;fragment.append(card)}
+   if(n!==riskSeq)return
+  }
+  if(!found)fragment.append('No active loans or unclaimed vault balances.')
+  if(n===riskSeq){
+   previousH=h;lastSuccess=stamp;$('riskTime').textContent=stamp;$('riskCards').replaceChildren(fragment)
+  }
+ }
+ try{await Promise.race([load(),new Promise((_,reject)=>timeout=setTimeout(reject,30000))])}
+ catch{if(n===riskSeq){riskSeq++;$('riskTime').textContent='Stale · last successful update '+(lastSuccess||'—');$('riskCards').replaceChildren()}}
+ finally{clearTimeout(timeout)}
+}
+function poll(){if(ctx&&!busy&&!document.hidden){updateValue();watch()}}
+setInterval(poll,45000);document.addEventListener('visibilitychange',poll)
+
 bind('borrow',async()=>{
  const id=value('token'),shown=lastValue;
  if(!shown||shown.id!==id)throw Error('Refresh valuation.');
@@ -277,20 +363,20 @@ bind('borrow',async()=>{
  await send(ctx.lending,data('e58f8ef4',id,amount,shown.terms));
 });
 const loanId=()=>value('loanId');
-async function position(){
- const id=loanId(),l=ctx.lending;
- const p=words(await rpc('eth_call',{to:l,data:data('99fbab88',id)},'latest'));
+async function position(showValue=false){
+ const id=loanId(),l=ctx.lending,tag=await rpc('eth_blockNumber');
+ const p=words(await rpc('eth_call',{to:l,data:data('99fbab88',id)},tag));
  if(!p[9]||addr(p[0])!==user)throw Error('No loan for this wallet at that ID.');
- const fee=await read(l,'e7b69e74',id);
+ const fee=(await atBlock(tag,l,'e7b69e74',id))[0];
  $('position').textContent='NFT #'+p[1]+' · '+['','Active','Repaid','Recovered'][Number(p[9])]+' · Principal '+fmt(p[5])+' USDT · Opening value '+fmt(p[4])+' USDT · Trigger '+fmt(p[6])+' USDT · Interest '+fmt(fee,8)+' BEM · ';
  link($('position'),'address',addr(p[2]),'Vault ↗');
- if(p[9]===1n)try{
-   const v=await valuation(p[1]);
+ if(p[9]===1n&&showValue)try{
+   const v=await valuation(p[1],tag);
    $('position').append(v[11]?' · Current '+fmt(v[3])+' USDT'+(v[3]<=p[6]?' · Recovery threshold reached':''):' · Current valuation unavailable');
  }catch{}
  return {id,p,fee};
 }
-bind('read',position);
+bind('read',()=>position(true));
 bind('claim',()=>send(ctx.lending,data('71baa1af',loanId(),1)));
 bind('take',()=>send(ctx.lending,data('71baa1af',loanId(),0)));
 bind('principal',async()=>send(ctx.usdt,data('095ea7b3',ctx.pool,(await position()).p[5])));
@@ -307,7 +393,11 @@ bind('repay',async()=>{
  await send(ctx.lending,data('d8aed145',id,approved<cap?approved:cap));
  await position();
 });
-bind('recover',()=>send(ctx.lending,data('0ca35682',loanId())));
+bind('recover',async()=>{
+ const tag=(await pinned()).number,id=loanId(),p=await atBlock(tag,ctx.lending,'99fbab88',id),v=await valuation(p[1],tag)
+ if(p[9]!==1n||!v[11]||v[3]>p[6])throw Error('Recovery unavailable')
+ await send(ctx.lending,data('0ca35682',id))
+});
 
 const mobile=operator&&new URLSearchParams(location.search).get('mobile')==='1';
 const factory='0x4e59b44847b379578588920ca78fbf26c0b4956c';

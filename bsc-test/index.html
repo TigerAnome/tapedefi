@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:850px;padding:22px 5% 65px;background:radial-gradient(ellipse at 80% 4%,#0b2d22,transparent 45%),#060b09;color:#eefaf5;font:15px/1.55 Arial,sans-serif;overflow-wrap:anywhere}header,section,article,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #24513f}header b{font-size:21px;letter-spacing:-1px}strong,a,small,em{font-style:normal;color:#58f6b5}a{text-decoration:none}small{font:600 12px monospace;letter-spacing:1px}h1{font-size:clamp(30px,5vw,45px);letter-spacing:-1.4px;line-height:1.12;margin:26px 0 12px}p,label{color:#a9bfb7;margin:6px 0 16px}article,section{align-items:stretch;background:#0c1714;border:1px solid #244438;border-radius:16px;padding:18px;margin-top:16px}article div{flex:1;min-width:100px}article b{display:block;font-size:23px}section>*{width:100%}h2{margin:0;font-size:19px}button,input,select{background:#132b22;border:1px solid #34604e;border-radius:10px;color:#69efb6;font:600 14px Arial;min-height:44px;padding:11px;cursor:pointer;max-width:100%}button:hover{border-color:#58f6b5}button:disabled{opacity:.5;cursor:default}.primary{background:#58f6b5;color:#042619}input,select{background:#060c0a;color:white;width:100%;font-size:16px;margin-top:5px}.row>*{flex:1;min-width:115px}label{font-size:13px;margin:0}#state{font-size:14px}#status{position:sticky;top:8px;z-index:2;background:#192920;color:#ffe2a0;padding:13px;border-radius:12px;margin-top:16px}#status:empty,[hidden]{display:none!important}#addresses a{display:block;font:12px/2 monospace}#preview{white-space:pre-line}#connect{min-width:100px}
 #metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #204137;padding:11px 0;color:#a9bfb7;font-size:14px}#metrics b{color:white;text-align:right;font-variant-numeric:tabular-nums}#metrics>div:nth-child(6) b,#metrics>div:nth-child(7) b{color:#58f6b5}#feed{font-size:13px;margin:0}
-</style>
+#riskCards{min-width:0;width:100%}#riskCards article{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#07110e;border-color:#305247;padding:14px;overflow-wrap:anywhere}#riskCards a{display:block;font-size:12px}#riskCards article div:first-child{font-weight:bold;color:#edf8f3}#riskTime{color:#abc6bc}</style>
 <header><b>TAPE<em>DEFI</em></b><small>BSC TESTNET · 97</small><button id="connect">Connect</button></header>
 <h1>Small miner lending</h1><p id="purpose">BSC Testnet only. Use test assets. No real USDT, BEM or NFTs.</p>
 <article><div>Max LTV<b id="ltv">70%</b></div><div>Recovery<b id="line">80%</b></div><div>Loan APR<b id="apr">8%</b></div></article>
@@ -32,8 +32,9 @@
 <section><h2>04 &nbsp; Borrow against a miner</h2>
 <div class="row"><label>Miner ID<input id="token" value="12038" inputmode="numeric"></label><label>USDT amount<input id="amount" value="21" inputmode="decimal"></label></div>
 <div id="metrics"></div><p id="feed"></p><details><summary>How valuation works</summary><p>Effective BEM/day × median of five screened unit prices × BNB/USDT, less liquidity and risk discounts. These samples are simulated. Bids and asks do not guarantee recovery proceeds. The trigger is fixed at opening and does not depend on the amount drawn.</p><a href="./manual97.json">Initial test inputs ↗</a></details>
-<button id="mint">Mint active test miner · 0.0087 BEM/day</button>
+<button id="mint">Mint active test miner</button>
 <div class="row"><button id="approve">Approve this NFT</button><button id="borrow">Borrow USDT</button></div></section>
+<section id="vaultList" style="scroll-margin-top:96px"><h2>BEM Vaults · Testnet</h2><small>Simulated PoD · Risk projections change with pool weights. Test rewards accrue separately at the original demo rate.</small><p id="riskTime"></p><div id="riskCards"></div></section>
 <section><h2>05 &nbsp; Manage a position</h2><p>To repay, approve the principal and BEM interest, then select Repay. The NFT returns to your wallet.</p>
 <div class="row"><label>Loan ID<input id="loanId" value="1" inputmode="numeric"></label><button id="read">Read position</button></div>
 <div id="position"></div>
@@ -43,4 +44,4 @@
 <p id="recoveryNote">For a separate recovery test, verify that current accepted value is at or below the opening trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./keccak.js"></script><script src="./console.js?v=capacity2"></script></html>
+<script src="./keccak.js"></script><script src="./console.js?v=dynamic3"></script></html>

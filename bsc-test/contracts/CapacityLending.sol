@@ -44,10 +44,12 @@ contract CapacityLending is Lending {
         liquidityCut=liq;riskCut=risk;
         emit Market(++revision,observed,sales,bnbUSDT,bemUSDT,liq,risk,source);
     }
+    function _output(uint id) internal view virtual returns(uint){return IDaily(address(pod)).daily(id);}
+    function _snapshot(uint,uint) internal virtual {}
     function valuation(uint tokenId) public view returns(Value memory v){
         v.observed=quotedAt;v.unit=unitPrice;v.bnbUSDT=fx;v.liquidity=liquidityCut;v.risk=riskCut;v.rev=revision;
         if(!pod.eligible(tokenId)||excluded[tokenId])return v;
-        v.daily=IDaily(address(pod)).daily(tokenId);
+        v.daily=_output(tokenId);
         if(v.daily==0 || v.daily>1e8 || !fresh() || paused)return v;
         v.referenceWei=v.daily*unitPrice/1e8;
         v.accepted=v.referenceWei*fx*(10000-liquidityCut-riskCut)/1e22;
@@ -60,6 +62,7 @@ contract CapacityLending is Lending {
         require(v.usable && v.terms==terms,"refresh valuation");
         id=_open(tokenId,amount,v.accepted);
         require(valuation(tokenId).terms==terms,"output changed");
+        _snapshot(id,v.daily);
         emit Underwritten(id,revision,v.daily,v.accepted);
     }
     function recover(uint id) external override nonReentrant {
