@@ -17,7 +17,7 @@ section,details{background:linear-gradient(140deg,#0e201b,#09120f);border:1px so
 <div id="metrics" class="metrics"></div><p id="quote" class="muted"></p></section>
 <div class="grid"><section><h2>算力與產能</h2><div id="power"></div></section><section><h2>抵押金庫</h2><div id="vault"></div></section></div>
 <section><div class="line"><h2>加速定存</h2><button id="newTerms" disabled>新增四筆</button></div><p>每筆本金 100 TEST-USDT，1 分鐘模擬 1 個月。只有此測試池使用加速期限。</p><div id="terms" class="terms"></div><p id="interest" class="muted"></p></section>
-<section><h2>鏈上驗證結果</h2><p class="muted">顯示首輪測試已通過的檢查，與上方即時狀態分開記錄。</p><p>首輪開倉估值 50.375385，借出 21 TEST-USDT。估值高於 40.300308 時禁止回收，等於此值時僅模擬執行。實際回收價 39，歸還本金後退回 18 TEST-USDT，利息另以測試 BEM 結算。</p><div id="checks"></div></section>
+<section><h2>鏈上驗證結果</h2><p class="muted">顯示首輪測試已通過的檢查，與上方即時狀態分開記錄。</p><p>首輪開倉估值 50.375385，借出 21 TEST-USDT。估值高於 40.300308 時禁止回收，等於此值時僅模擬執行。實際回收價 39，歸還本金後退回 18 TEST-USDT，本次回收未收取 BEM 利息。</p><div id="checks"></div></section>
 <details open><summary>測試交易紀錄</summary><div id="proofs">讀取中…</div></details>
 <details id="manage"><summary>管理操作</summary><p>僅限合約指定的測試管理員。每次操作都會要求錢包在測試鏈 97 簽名。</p><div id="controls"></div></details>
 <details><summary>測試合約與帳戶</summary><div id="links"></div></details>
