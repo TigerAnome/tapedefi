@@ -112,3 +112,21 @@ body.away56 #account #mySavings{display:none!important}
 .position56 button[data-do=both]{width:100%;margin-right:0}
 .steps56,#pilot small{display:block;color:#abc3ba;font-size:12px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere}
 #positionMsg,#pilotMsg{overflow-wrap:anywhere}
+#pilot .lowBalance56{color:#ff7474;text-align:center;font-size:14px;line-height:1.5;font-weight:600;margin:8px 0 2px}
+#saveRatios{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,9px);margin-top:10px}
+#saveRatios button{min-width:0;padding:0;min-height:39px;background:#0b1713;color:var(--g);border:1px solid #335749;border-radius:9px;font:600 clamp(12px,3.4vw,14px)/1 system-ui;font-variant-numeric:tabular-nums}
+#saveRatios button:disabled{opacity:.45;cursor:default}
+#saveRatios button[aria-pressed=true],#saveRatios button:enabled:hover{background:#143d2f;border-color:var(--g)}
+.progress56{margin-top:16px;text-align:center}
+.progress56>div{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#29453c,#29453c) center/98% 1px no-repeat}
+.progress56 span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0c1613;border:1px solid #345047;color:#91ada3;font:bold 13px system-ui}
+.progress56 .passed{color:var(--g);background:#13372d;border-color:#35735d}
+.progress56 .now{color:#061510;background:var(--g);border-color:var(--g);box-shadow:0 0 12px #54f5b438}
+#pilot .progress56 .sa56{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px}
+.progress56 .sa56:enabled{color:#04231a;background:var(--g)}
+.progress56 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:point56 1s ease-in-out infinite alternate}
+.progress56 i{width:16px;height:16px;border-radius:50%;border:2px solid #54f5b445;border-top-color:var(--g);animation:turn56 .8s linear infinite}
+.progress56 .sa56:has(i){opacity:1}
+@keyframes turn56{to{transform:rotate(360deg)}}
+@keyframes point56{from{transform:translateX(-5px);opacity:.55}to{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.progress56 svg,.progress56 i{animation:none}}

@@ -67,11 +67,26 @@ function render(){
 }
 $('save').addEventListener('click',e=>{
  const b=e.target.closest('[data-plan]')
- if(!b)return
+ if(!b||sending)return
+ resetFlow()
  term=Number(b.dataset.plan);if(term)previous=term
  expanded=false;render()
 })
-input.oninput=()=>{expanded=false;details();paint()}
+let ratio=0
+function updateInput(percent=0){
+ resetFlow();ratio=percent;expanded=false;details();paint()
+}
+input.oninput=()=>updateInput()
+function currentBalance(s){
+ return network===56&&wallet&&s&&s.who===wallet&&!bad&&Date.now()/1000-Number(s.now)<=120
+}
+const ratios=[...$('saveRatios').children]
+for(const btn of ratios)btn.onclick=()=>{
+ if(sending||!currentBalance(snap)){paint();return}
+ const percent=Number(btn.dataset.ratio)
+ input.value=exact(snap.balance*BigInt(percent)/100n).replace(/\.0$/,'')
+ updateInput(percent)
+}
 $('estimate').onclick=()=>{expanded=true;details();if(!amount())input.focus()}
 input.onkeydown=e=>{if(e.key==='Enter')$('estimate').click()}
 Object.assign(t,{
@@ -84,6 +99,7 @@ Object.assign(t,{
  cutoff:'計息截止|Accrual ends|利息終了|이자 종료|Kết thúc tính lãi|สิ้นสุดดอกเบี้ย|Akhir faedah|Akhir bunga|Конец начисления',
  retry:'資料過期 · 重試|Stale data · Retry|再取得|다시 시도|Thử lại|ลองอีกครั้ง|Cuba lagi|Coba lagi|Повторить',
  connect:'連接錢包|Connect|接続|연결|Kết nối|เชื่อมต่อ|Sambung|Hubungkan|Подключить',
+ lowBalance:'錢包 USDT 餘額不足|Insufficient USDT balance in wallet|ウォレットのUSDT残高が不足しています|지갑의 USDT 잔액이 부족합니다|Số dư USDT trong ví không đủ|ยอด USDT ในกระเป๋าไม่เพียงพอ|Baki USDT dalam dompet tidak mencukupi|Saldo USDT di dompet tidak cukup|Недостаточно USDT в кошельке',
  approve:'授權本次金額|Approve exact amount|指定額を承認|금액 승인|Duyệt số tiền|อนุมัติยอด|Luluskan jumlah|Setujui jumlah|Одобрить сумму',
  deposit:'確認儲蓄|Confirm deposit|入金確認|입금 확인|Xác nhận gửi|ยืนยันฝาก|Sahkan deposit|Konfirmasi|Внести',
  both:'本息一起提|Withdraw principal + interest|元利引出|원리금 출금|Rút gốc và lãi|ถอนต้นและดอกเบี้ย|Modal dan faedah|Pokok dan bunga|Вклад и проценты',
@@ -143,7 +159,7 @@ async function read(url,who){
 }
 async function refresh(reset=false){
  const id=++seq,who=wallet
- if(reset){context++;draft=null;notice='';snap=null;bad=false;$('pilotMsg').textContent='';paint()}
+ if(reset){flow=0;done=false;minBlock=0n;if(ratio){input.value='';ratio=0;details()}context++;draft=null;notice='';snap=null;bad=false;$('pilotMsg').textContent='';paint()}
  if(network!==56)return
  for(const url of ['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org']){
   try{
@@ -168,11 +184,43 @@ function can(s,n){
  const cost=n*BigInt(rates[term])*BigInt(months[term])/120000n
  return !b.paused&&n<=b.left&&b.reserve>0n&&(term?cost>0n&&cost<=b.reserve:s.now<s.end)
 }
+Object.assign(t,{
+ stages:'檢查金額/授權 USDT/授權上鏈/確認儲蓄/儲蓄上鏈|Check amount/Approve USDT/Approval on-chain/Confirm deposit/Deposit on-chain|金額確認/USDT承認/承認反映/入金確認/入金反映|금액 확인/USDT 승인/승인 처리/예치 확인/예치 처리|Kiểm tra/Duyệt USDT/Ghi nhận duyệt/Xác nhận gửi/Ghi nhận gửi|ตรวจยอด/อนุมัติ USDT/บันทึกอนุมัติ/ยืนยันฝาก/บันทึกเงินฝาก|Semak amaun/Lulus USDT/Rekod kelulusan/Sahkan deposit/Rekod deposit|Cek jumlah/Setujui USDT/Catat persetujuan/Konfirmasi setoran/Catat setoran|Сумма/Разрешение USDT/Запись разрешения/Внесение/Запись вклада',
+ signNow:'請在錢包確認|Confirm in wallet|ウォレットで確認|지갑에서 확인|Xác nhận trong ví|ยืนยันในกระเป๋า|Sahkan dalam dompet|Konfirmasi di dompet|Подтвердите в кошельке',
+ miningTx:'等待鏈上確認|Waiting for block confirmation|ブロック承認待ち|블록 확인 대기|Chờ xác nhận khối|รอยืนยันบล็อก|Menunggu pengesahan blok|Menunggu konfirmasi blok|Ожидание блока',
+ authorized:'已授權，尚未存入|Approved · Deposit not sent yet|承認済み・未入金|승인 완료 · 예치 전|Đã duyệt · Chưa gửi|อนุมัติแล้ว ยังไม่ฝาก|Diluluskan · Belum didepositkan|Disetujui · Belum disetor|Разрешено · Вклад ещё не внесён',
+ deposited:'儲蓄成功|Deposit confirmed|入金完了|예치 완료|Đã gửi|ฝากสำเร็จ|Deposit berjaya|Setoran berhasil|Вклад зачислен',
+ updating:'正在同步餘額|Updating balance|残高更新中|잔액 갱신 중|Đang cập nhật|กำลังอัปเดต|Mengemas kini|Memperbarui saldo|Обновление баланса'
+})
+let flow=0,done=false,minBlock=0n
+function resetFlow(){
+ if(sending)return
+ flow=0;done=false;$('pilotMsg').textContent=''
+}
+function depositControl(s,n){
+ const approved=s.allow>=n,stale=BigInt(s.tag)<minBlock
+ const enabled=!sending&&!done&&!stale&&can(s,n)
+ const i=flow||(stale?3:enabled?(approved?4:2):1)
+ const names=val('stages').split('/')
+ const title=done?val('deposited'):flow===1?names[0]:flow===2||flow===4?val('signNow'):flow===3||flow===5?val('miningTx'):stale?val('updating'):val(approved?'deposit':'approve')
+ const icon=enabled?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>':!done&&(flow||stale)?'<i aria-hidden="true"></i>':''
+ return '<div class="progress56" aria-live="polite"><div aria-hidden="true">'+names.map((_,j)=>'<span class="'+(j+1<i||done?'passed':j+1===i?'now':'')+'">'+(j+1)+'</span>').join('')+'</div>'+
+ '<small>'+i+' / 5 · '+names[i-1]+'</small>'+
+ '<button type="button" class="sa56" data-do="'+(approved?'deposit':'approve')+'" '+(enabled?'':'disabled')+'>'+icon+title+'</button></div>'
+}
 let draft=null,notice='',context=0
 function paint(){
+ input.disabled=sending
+ document.querySelectorAll('[data-plan]').forEach(x=>x.disabled=sending)
  const old=$('principal56'),focused=old&&old===document.activeElement
  const cursor=focused?old.selectionStart:0
  const s=snap,b=s&&(term?s.t:s.f),n=amount(),ready=!bad&&!sending&&s&&s.who===wallet&&!s.stage.startsWith('pending')&&s.stage!=='bind'
+ const balance=currentBalance(s)?s.balance:0n
+ if(ratio&&(!balance||balance*BigInt(ratio)/100n!==n))ratio=0
+ for(const btn of ratios){
+  btn.disabled=sending||balance*BigInt(btn.dataset.ratio)<100n
+  btn.setAttribute('aria-pressed',String(Number(btn.dataset.ratio)===ratio))
+ }
  const act=(k,off=false,id='')=>'<button type="button" class="sa56" data-do="'+k+'" data-id="'+id+'" '+(sending||off?'disabled':'')+'>'+val(k)+'</button>'
  const tag=(i,name)=>'<span>'+glyph56(i)+name+'</span>'
  const moneyIf=x=>s&&wallet?money(x):'—'
@@ -187,7 +235,8 @@ function paint(){
  (wallet?row56(glyph56('wallet')+' '+short(s.who),money(s.balance)):'')+'<small>'+new Date(Number(s.now)*1000).toLocaleString()+'</small>':'')+
  '<div class="refs56">'+link(F,val('flex'))+link(T,val('fixed'))+link(V,'Vault')+'</div>'+
  (wallet&&s&&!s.stage&&n?'<small>'+exact(n)+' USDT · '+(s.allow<n?'Vault '+link(V,short(V)):term?months[term]+' '+val('month'):val('flex'))+'</small>':'')+
- (!wallet?act('connect'):s&&!s.stage&&!b.paused?act(s.allow>=n?'deposit':'approve',!can(s,n)):'')
+ (ready&&currentBalance(s)&&!s.stage&&!b.paused&&n>s.balance?'<div class="lowBalance56" role="status">'+val('lowBalance')+'</div>':'')+
+ (!wallet?act('connect'):s&&!s.stage&&!b.paused?depositControl(s,n):'')
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+status(s)+'</small></div>'+
  '<div class="metrics56">'+metric56('unlock',val('flex'),moneyIf(s?.flex))+metric56('calendar',val('fixed'),moneyIf(fixed))+'</div>'+
  row56(tag('wallet',val('principal')),moneyIf(s&&s.flex+fixed))+row56(tag('earn',val('earned')),moneyIf(s&&s.earned+due))+
@@ -235,6 +284,9 @@ async function action(e){
   const [addr,chain]=await Promise.all(['eth_accounts','eth_chainId'].map(method=>p.request({method})))
   if(provider!==p||wallet!==user||addr[0]?.toLowerCase()!==user||+chain!==56||network!==56||context!==version||(!account&&(term!==choice||amount()!==n)))throw Error()
  }
+ function advance(i){
+  if(!account&&context===version){flow=i;paint()}
+ }
  let hash='',paid=false,step='',outcome='ok'
  const receipts=[]
  notice=''
@@ -244,27 +296,29 @@ async function action(e){
   await check()
   await p.request({method:'eth_call',params:[tx,'latest']})
   await check()
-  msg().textContent=step+' …'
+  advance(k==='approve'?2:4)
+  if(account)msg().textContent=step+' …'
   const h=await p.request({method:'eth_sendTransaction',params:[{...tx,chainId:'0x38'}]})
   if(!/^0x[a-f0-9]{64}$/i.test(h))throw Error()
-  hash=h;receipts.push(h)
+  hash=h;receipts.push(h);advance(k==='approve'?3:5)
   for(let i=0;i<40;i++){
    if(context!==version)throw Error()
-   msg().textContent=step+' … '+short(hash)
+   msg().textContent=(account?step+' … ':'')+short(hash)
    await new Promise(r=>setTimeout(r,2000))
    const r=await p.request({method:'eth_getTransactionReceipt',params:[hash]})
    if(!r)continue
    if(r.from?.toLowerCase()!==user||r.to?.toLowerCase()!==to.toLowerCase()||r.transactionHash?.toLowerCase()!==hash.toLowerCase())throw Error()
    hash=''
    if(+r.status!==1)throw Error()
+   if(!account&&context===version&&r.blockNumber)minBlock=BigInt(r.blockNumber)
    return
   }
   throw Error()
  }
- sending=true;paint();msg().textContent='…'
+ sending=true;if(!account)flow=1;paint();msg().textContent=account?'…':''
  try{
   const s=await refresh()
-  if(!s||s.who!==user||['pending','bind'].includes(s.stage))throw Error()
+  if(!s||s.who!==user||(!account&&BigInt(s.tag)<minBlock)||['pending','bind'].includes(s.stage))throw Error()
   await check()
   let to,cal,label
   if(k==='deposit'||k==='approve'){
@@ -296,10 +350,25 @@ async function action(e){
   }
  }catch{outcome=hash?'waitingTx':paid?'partial':'fail'}
  finally{
-  if(receipts.length)await refresh()
+  if(receipts.length){
+   await refresh()
+   if(!account&&context===version&&outcome==='ok'){
+    if(snap&&BigInt(snap.tag)<minBlock){flow=0;paint()}
+    for(let j=0;j<4&&snap&&BigInt(snap.tag)<minBlock;j++){
+     await new Promise(resolve=>setTimeout(resolve,1300))
+     if(context!==version)break
+     await refresh()
+    }
+   }
+  }
   sending=false
   if(context===version){
-   const result=val(outcome)+' '+receipts.map(h=>'<a target="_blank" rel="noopener" href="'+explorer+'tx/'+h+'">'+short(h)+' ↗</a>').join(' ')
+   if(!account){
+    done=outcome==='ok'&&k==='deposit'
+    flow=done?5:0
+    if(done){input.value='';ratio=0;details()}
+   }
+   const result=val(!account&&outcome==='ok'?(done?'deposited':'authorized'):outcome)+' '+receipts.map(h=>'<a target="_blank" rel="noopener" href="'+explorer+'tx/'+h+'">'+short(h)+' ↗</a>').join(' ')
    if(account)notice=result
    else msg().innerHTML=result
   }
