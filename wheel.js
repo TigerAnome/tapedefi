@@ -18,7 +18,24 @@
   const rows=Array.from({length:5},(_,k)=>{
     const node=document.createElement('div');node.className='reelItem';node.id='reel'+k;node.setAttribute('role','option');drum.append(node);return node;
   });
+  const info=document.createElement('div');
+  info.id='rigPreview';info.hidden=true;dialog.append(info);
   function paint(){
+    info.hidden=origin!==trigger.rig;
+    if(!info.hidden){
+      const {v,rates,bem,quote}=VaultDemo;
+      const value=quote(index);
+      info.replaceChildren();
+      for(const text of [
+        tr('模擬試算')+' · '+($('rig').options[index].dataset.vault?v('mining'):v('only')),
+        v('daily')+' · '+bem(rates[index]),
+        tr('抵押估值（示例）')+' · '+fmt(value)+' USDT',
+        tr('最高可借')+' · '+fmt(value*market.ltv)+' USDT',
+        '2026-12-23 10:53 · BSC'
+      ]){
+        const line=document.createElement('div');line.textContent=text;info.append(line);
+      }
+    }
     rows.forEach((node,k)=>{
       const pos=k-2, entry=items[wrap(index+pos)];
       node.innerHTML=entry.icon+'<span></span>';
@@ -109,4 +126,5 @@
   }
   refresh();
   $('choices').addEventListener('click',refresh);
+  $('rig').addEventListener('change',refresh);
 })();

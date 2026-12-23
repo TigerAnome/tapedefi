@@ -27,7 +27,7 @@ function preview(b){
 }
 $('check').onclick=()=>preview(true);$('deposit').onclick=()=>preview(false);calc();
 function updateNavigation(){
-  const inAccount=location.hash==='#account';
+  const inAccount=['#account','#vaults'].includes(location.hash);
   const bottom=scrollY+innerHeight>=document.body.offsetHeight-5;
   const item=inAccount?3:scrollY<20?0:$('save').getBoundingClientRect().top<innerHeight*.45||bottom?2:$('borrow').getBoundingClientRect().top<innerHeight*.45?1:0;
   document.querySelectorAll('nav .flex a').forEach((a,i)=>{

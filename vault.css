@@ -1,0 +1,44 @@
+.vBanner,.vHead,.vActions,.vName{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vBanner,.vHead{justify-content:space-between}
+.vBanner{margin-top:16px;padding:22px 28px;border-radius:20px;background:linear-gradient(105deg,#113329,#0b1714 65%);border:1px solid #295947}
+.vBanner>div{flex:1;min-width:0}
+.vBanner .socket{width:48px;height:48px}
+.vBanner h2,#vaults h2{font-size:22px;margin:0;line-height:1.3}
+.vBanner small,#vaults small,#rigInfo small{font:600 12px/1.6 monospace;color:var(--g);letter-spacing:.05em}
+.vBanner p,#vaults p,#rigInfo p{margin:6px 0;color:var(--m);font-size:14px;line-height:1.55}
+.vBanner a,#vaults button{border:1px solid #34785c;border-radius:11px;color:var(--g);background:#103226;padding:10px 16px;font-size:14px;font-weight:700;min-height:44px;text-align:center}
+.vBanner a:hover,#vaults button:hover,#vaults .vClaim{background:var(--g);color:#07251a}
+#vaults button:disabled{opacity:.42;cursor:default}
+#vaults{margin:26px 0 44px;scroll-margin-top:18px;overflow-wrap:anywhere}
+.vGrid,.vTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.vTotals{grid-template-columns:repeat(3,minmax(0,1fr));background:#223c33;border-radius:16px;overflow:hidden;gap:1px;border:1px solid #223c33;margin:16px 0;align-items:stretch}
+.vTotals>div{padding:16px;background:#0c1915;color:#adc4bb;font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+.vTotals b{display:block;font-size:clamp(15px,1.6vw,22px);color:white;font-variant-numeric:tabular-nums}
+.vTotals>div:nth-child(5) b,#vaults .vAmount strong{color:var(--g)}
+.vName img{width:46px}
+.vActions{gap:8px;margin-top:16px}
+.vActions button{flex:1}
+#vaults .row{flex-wrap:wrap;gap:4px}
+#vaults details{margin-top:14px}
+#vaults .panel{margin:0}
+#rigInfo{margin:16px 0;padding:14px;background:#0b211b;border-radius:12px;border-left:2px solid var(--g)}
+#rigInfo .row{margin:5px 0}
+#rigInfo p{font-size:13px}
+dialog:not(#picker){max-height:86dvh;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:720px){
+.vBanner{padding:17px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px}
+.vBanner>div{display:contents}
+.vBanner .socket{grid-row:1/3}
+.vBanner h2{font-size:20px}
+.vBanner p,.vBanner a{grid-column:1/-1;margin:0}
+.vGrid{grid-template-columns:minmax(0,1fr)}
+.vTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vTotals>div{padding:11px;font-size:12px}
+.vTotals b{font-size:14px}
+.vActions button{padding-inline:6px!important}
+}
+#rigPreview{padding:12px 6px 0;font-size:13px;color:#c2d7d0;line-height:1.65}
+#rigPreview div:first-child{color:var(--g)}
+#rigPreview div:last-child{font:12px monospace;color:var(--m);margin-top:6px}
+#vaults .vActions{align-items:stretch}
+.vBanner .bemMark{width:60%;height:60%;color:var(--g)}
