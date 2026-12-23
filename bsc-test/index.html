@@ -19,6 +19,7 @@
 <div id="preview">Connect to estimate gas.</div><button class="primary" id="deploy" disabled>Deploy on BSC Testnet</button>
 <a id="mode" href="?operator=1&amp;mobile=1">Use three-step mobile deployment ↗</a><details id="restoreBox"><summary>Restore from deployment transaction</summary><label>Transaction hash<input id="hash" placeholder="0x…"></label><button id="restore">Check receipt</button></details></section>
 <div id="console" hidden>
+<section id="starter" hidden><h2>Test assets</h2><p>One kit per wallet · 200 TEST-USDT, 100 TEST-BEM and one active small miner NFT. Testnet gas applies.</p><button class="primary" id="kit">Get test assets</button></section>
 <section><div class="row"><h2>Test balances</h2><button id="refresh">Refresh</button></div><div id="state"></div><details><summary>Contracts &amp; transactions</summary><div id="addresses"></div></details></section>
 <section><h2>02 &nbsp; Fund the pool</h2><p>Deposit 100 TEST-USDT. Principal and interest unlock together.</p>
 <select id="term" aria-label="Lock period"><option value="1">1 month · 5.91% APR</option><option value="3">3 months · 6.58% APR</option><option value="6">6 months · 6.75% APR</option><option value="12">12 months · 6.95% APR</option></select>
@@ -40,4 +41,4 @@
 <p id="recoveryNote">For a separate recovery test, publish a floor at or below the original trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./keccak.js"></script><script src="./console.js?v=shared97a"></script></html>
+<script src="./keccak.js"></script><script src="./console.js?v=kit97a"></script></html>

@@ -15,7 +15,7 @@ if(operator&&!sharedRoot){
 }else{
  if(!operator)for(const id of ['market','mint','recover','recoveryNote'])$(id).hidden=true;
  $('connect').disabled=!sharedRoot;
- if(sharedRoot)$('availability').textContent='Connect to use the shared pool and lending contracts. Use test tokens and a test miner supplied by the operator.';
+ if(sharedRoot)$('availability').textContent='Connect to use the shared pool and lending contracts. Test assets only.';
  document.querySelectorAll('#console h2').forEach(el=>el.textContent=el.textContent.replace(/^\d+\s+/,''));
 }
 const key=()=> 'tapedefi.test97.v1.'+user;
@@ -103,6 +103,11 @@ async function send(to,input,step){
  say('Waiting for confirmation · ');link($('status'),'tx',hash,'BscScan ↗');
  const r=await receipt(hash);
  say('Confirmed · ');link($('status'),'tx',hash,'BscScan ↗');
+ if(sharedRoot&&to&&!step){
+   const log=r.logs.find(x=>x.address.toLowerCase()===to.toLowerCase()&&x.topics.length>=3&&BigInt(x.topics[2])===BigInt(user));
+   const field=input.startsWith('0x36a3cf45')?'loanId':input.startsWith('0xe2bbb158')?'depositId':null;
+   if(field&&log){$(field).value=BigInt(log.topics[1]).toString();try{localStorage.setItem(key()+sharedRoot+field,$(field).value)}catch{}}
+ }
  if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh()}
  return r;
 }
@@ -125,6 +130,11 @@ async function restore(hash){
 }
 async function refresh(){
  const {pool:p,lending:l,usdt:u,bem:b}=ctx;
+ if(sharedRoot){
+   const id=await read(ctx.miner,'fb931cca',user);
+   $('starter').hidden=!!id;
+   if(id&&!$('token').dataset.loaded){$('token').value=id.toString();$('token').dataset.loaded='1'}
+ }
  const [pr,out,floor,ltv,line,apr,valid,n,d,bal,reward]=await Promise.all([
  read(p,'ba5d3078'),read(p,'e50d33e3'),read(l,'40695363'),read(l,'6fb49d73'),read(l,'42cde4e8'),
  read(l,'57ded9c9'),read(l,'b466b76f'),read(l,'06661abd'),read(p,'06661abd'),read(u,'70a08231',user),read(b,'70a08231',user)]);
@@ -171,6 +181,8 @@ bind('connect',async()=>{
    const addresses=await resolveRoot(sharedRoot);
    await guard();
    ctx=addresses;
+   for(const field of ['loanId','depositId'])$(field).value=localStorage.getItem(key()+sharedRoot+field)||'';
+   $('token').value='';
    $('addresses').replaceChildren();
    for(const [k,a] of Object.entries({root:sharedRoot,...ctx}))link($('addresses'),'address',a,k+' · '+a);
    await refresh();
@@ -193,6 +205,7 @@ bind('connect',async()=>{
 bind('deploy',async()=>{if(netReady&&!ctx){if(mobile)return mobileDeploy();netReady=false;try{const r=await send(null,manifest.data);await restore(r.transactionHash)}catch(e){netReady=!$('hash').value;throw e}}});
 bind('restore',async()=>{await restore($('hash').value.trim());say('Deployment restored.')});
 bind('refresh',refresh);
+bind('kit',()=>send(ctx.miner,'0xd162a5e8'));
 bind('allow',()=>send(ctx.usdt,data('095ea7b3',ctx.pool,100000000)));
 bind('save',()=>send(ctx.pool,data('e2bbb158',100000000,value('term'))));
 bind('redeem',()=>send(ctx.pool,data('db006a75',value('depositId'))));
