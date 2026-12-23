@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "chainId": "56",
+  "createdAt": 1798035982212,
+  "meta": {
+    "name": "TAPEDEFI | 9.95 USDT interest funding only",
+    "description": "6.95 USDT fixed reserve and 3 USDT flexible reserve. Starts the 365-day period immediately. Deposits remain paused. Unused reserves cannot be withdrawn under the current code.",
+    "createdFromSafeAddress": "0x0469c250f4f6134266B8d17762b576abBF7f0663"
+  },
+  "transactions": [
+    {
+      "to": "0x55d398326f99059fF775485246999027B3197955",
+      "value": "0",
+      "data": "0x095ea7b30000000000000000000000004db1307ed52164398153ad6742e39faaba480aa900000000000000000000000000000000000000000000000060735c2d64f70000",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0x4Db1307eD52164398153Ad6742e39FaAbA480aa9",
+      "value": "0",
+      "data": "0xca1d209d00000000000000000000000000000000000000000000000060735c2d64f70000",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0x55d398326f99059fF775485246999027B3197955",
+      "value": "0",
+      "data": "0x095ea7b3000000000000000000000000e5f6f66b28e3e15e85d496f34eaa275e168658c000000000000000000000000000000000000000000000000029a2241af62c0000",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xe5f6f66B28E3e15e85D496F34EAA275E168658C0",
+      "value": "0",
+      "data": "0x8fb4b5730000000000000000000000000000000000000000000000056bc75e2d631000000000000000000000000000000000000000000000000000000000000001e13380",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}
