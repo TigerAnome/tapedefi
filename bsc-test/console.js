@@ -5,7 +5,7 @@ const say=s=>$('status').textContent=s;
 const explorer='https://testnet.bscscan.com/';
 let deployPrice,user,manifest,ctx,busy=false,feeCap,netReady=false;
 // Pin the verified chain-97 Sandbox (not the factory or an implementation) at release.
-const sharedRoot='';
+const sharedRoot='0x3c7ac9ab86260c6eb1443817822d9679c9b54e40';
 const operator= new URLSearchParams(location.search).get('operator')==='1';
 const adminActions=['deploy','restore','quote','params','mint','recover'];
 $('shared').hidden=operator;
@@ -135,12 +135,16 @@ async function refresh(){
    $('starter').hidden=!!id;
    if(id&&!$('token').dataset.loaded){$('token').value=id.toString();$('token').dataset.loaded='1'}
  }
- const [pr,out,floor,ltv,line,apr,valid,n,d,bal,reward]=await Promise.all([
+ const [pr,out,floor,ltv,line,apr,valid,n,d,bal,reward,quoted]=await Promise.all([
  read(p,'ba5d3078'),read(p,'e50d33e3'),read(l,'40695363'),read(l,'6fb49d73'),read(l,'42cde4e8'),
- read(l,'57ded9c9'),read(l,'b466b76f'),read(l,'06661abd'),read(p,'06661abd'),read(u,'70a08231',user),read(b,'70a08231',user)]);
+ read(l,'57ded9c9'),read(l,'b466b76f'),read(l,'06661abd'),read(p,'06661abd'),read(u,'70a08231',user),read(b,'70a08231',user),read(l,'ba44000d')]);
  $('ltv').textContent=fmt(ltv,2)+'%';$('line').textContent=fmt(line,2)+'%';$('apr').textContent=fmt(apr,2)+'%';
  $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Floor '+fmt(floor)+' USDT '+(valid?'':'(update required)')+' · Limit '+fmt(floor*ltv/10000n)+' USDT · Deposits '+d+' · Loans '+n;
  $('position').textContent='';
+ $('feed').textContent=valid?'Test floor valid until '+new Date(Number(quoted+3600n)*1000).toLocaleString()+' · Interest payable in TEST-BEM.':'Test quote expired. New borrowing requires a fresh operator quote. Existing loans can still be repaid.';
+ $('borrow').disabled=!valid;
+ if($('depositId').value)await showDeposit();
+
 }
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('node').value);say('RPC copied.')}
@@ -173,7 +177,7 @@ bind('connect',async()=>{
    say('Network setup failed. Select another RPC below and retry. '+String(e.message||e).slice(0,90));
    return;
  }
- $('help').open=false;say('BSC Testnet connected. Checking gas…');
+ $('help').open=false;say('BSC Testnet connected. Checking shared contracts…');
  await guard();$('connect').textContent=user.slice(0,6)+'…'+user.slice(-4);
  wallet.on?.('accountsChanged',()=>location.reload());wallet.on?.('chainChanged',()=>location.reload());
  if(sharedRoot||!operator){
@@ -186,7 +190,7 @@ bind('connect',async()=>{
    $('addresses').replaceChildren();
    for(const [k,a] of Object.entries({root:sharedRoot,...ctx}))link($('addresses'),'address',a,k+' · '+a);
    await refresh();
-   $('console').hidden=false;say('Connected to the shared test pool.');
+   $('shared').hidden=true;$('console').hidden=false;say('Connected to the shared test pool.');
    return;
  }
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
@@ -208,6 +212,22 @@ bind('refresh',refresh);
 bind('kit',()=>send(ctx.miner,'0xd162a5e8'));
 bind('allow',()=>send(ctx.usdt,data('095ea7b3',ctx.pool,100000000)));
 bind('save',()=>send(ctx.pool,data('e2bbb158',100000000,value('term'))));
+let endTime=0;
+function clock(){
+ const t=Math.max(0,endTime-Math.floor(Date.now()/1000));
+ $('countdown').textContent=!endTime?'':t?'Unlocks in '+Math.floor(t/86400)+'d '+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'):'Matured';
+}
+setInterval(clock,1000);
+async function showDeposit(){
+ const id=value('depositId');
+ const d=words(await rpc('eth_call',{to:ctx.pool,data:data('b02c43d0',id)},'latest'));
+ if(addr(d[0])!==user){$('depositInfo').textContent='No deposit for this wallet at that ID.';endTime=0;clock();return}
+ const earned=await read(ctx.pool,'f52981f4',id);
+ $('depositInfo').textContent='Deposit #'+id+' · '+fmt(d[1])+' USDT · APR '+fmt(d[4],2)+'% · Accrued '+fmt(earned)+' USDT · '+(d[6]?'Redeemed':'Due at maturity '+fmt(d[1]+d[5])+' USDT');
+ endTime=d[6]?0:Number(d[3]);clock();
+}
+$('depositId').oninput=()=>{endTime=0;clock();$('depositInfo').textContent=''};
+bind('readDeposit',showDeposit);
 bind('redeem',()=>send(ctx.pool,data('db006a75',value('depositId'))));
 bind('quote',()=>send(ctx.lending,data('315f1a41',value('price',6),100000)));
 bind('params',async()=>send(ctx.lending,data('c0324c77',value('ratio',2),await read(ctx.lending,'57ded9c9'))));
@@ -222,7 +242,7 @@ const loanId=()=>value('loanId');
 async function position(){
  const id=loanId(),l=ctx.lending;
  const p=words(await rpc('eth_call',{to:l,data:data('99fbab88',id)},'latest'));
- if(!p[9])throw Error('Unknown position');
+ if(!p[9]||addr(p[0])!==user)throw Error('No loan for this wallet at that ID.');
  const fee=await read(l,'e7b69e74',id);
  $('position').textContent='NFT #'+p[1]+' · '+['','Active','Repaid','Recovered'][Number(p[9])]+' · Principal '+fmt(p[5])+' USDT · Trigger '+fmt(p[6])+' USDT · Interest '+fmt(fee,8)+' BEM · ';
  link($('position'),'address',addr(p[2]),'Vault ↗');
@@ -237,7 +257,14 @@ bind('fee',async()=>{
  feeCap=fee+p[5]*p[7]*100000000n/(365n*24n*10000n*p[8])+1n;
  await send(ctx.bem,data('095ea7b3',ctx.lending,feeCap));
 });
-bind('repay',()=>send(ctx.lending,data('d8aed145',loanId(),feeCap||0n)));
+bind('repay',async()=>{
+ const {id,p,fee}=await position();
+ const approved=await read(ctx.bem,'dd62ed3e',user,ctx.lending);
+ if(approved<fee)throw Error('Approve the current BEM fee before repaying.');
+ const cap=fee+p[5]*p[7]*100000000n/(365n*24n*10000n*p[8])+1n;
+ await send(ctx.lending,data('d8aed145',id,approved<cap?approved:cap));
+ await position();
+});
 bind('recover',()=>send(ctx.lending,data('0ca35682',loanId())));
 
 const mobile=operator&&new URLSearchParams(location.search).get('mobile')==='1';
@@ -318,7 +345,9 @@ async function resolveRoot(root){
  const addresses={};
  for(const [k,fn] of Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}))
    addresses[k]=addr(await read(root,fn));
- for(const a of Object.values(addresses))if(!await hasCode(a))throw Error('Missing contract code.');
+ const codes=await Promise.all(Object.values(addresses).map(hasCode));
+ if(!codes.every(Boolean))throw Error('Missing contract code.');
+ if(addr(await read(addresses.pool,'481c6a75'))!==addresses.lending)throw Error('Manager mismatch.');
  const owner=addr(await read(addresses.pool,'8da5cb5b'));
  if(operator&&owner!==user)throw Error('Wrong project wallet.');
  if(addr(await read(addresses.lending,'16f0115b'))!==addresses.pool)throw Error('Pool mismatch.');

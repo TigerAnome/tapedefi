@@ -14,25 +14,25 @@
 <p>BSC Testnet · Chain ID 97 · tBNB<br>https://testnet.bscscan.com</p>
 <div class="row"><button id="copy">Copy RPC</button><button id="retry">Retry connection</button></div>
 </details>
-<section id="shared"><h2>Shared test pool</h2><div id="availability">Waiting for project deployment. No deployment or wallet signature is required from users.</div></section>
+<section id="shared"><h2>Shared test pool</h2><div id="availability">Connect on chain 97 to use test assets.</div></section>
 <section id="deployBox" hidden><h2>01 &nbsp; Deploy test contracts</h2><div id="intro">One transaction creates the pool and lending proxies, vault beacon, mock miner, test USDT and test BEM. No token approval or payment to a third party.</div>
 <div id="preview">Connect to estimate gas.</div><button class="primary" id="deploy" disabled>Deploy on BSC Testnet</button>
 <a id="mode" href="?operator=1&amp;mobile=1">Use three-step mobile deployment ↗</a><details id="restoreBox"><summary>Restore from deployment transaction</summary><label>Transaction hash<input id="hash" placeholder="0x…"></label><button id="restore">Check receipt</button></details></section>
 <div id="console" hidden>
 <section id="starter" hidden><h2>Test assets</h2><p>One kit per wallet · 200 TEST-USDT, 100 TEST-BEM and one active small miner NFT. Testnet gas applies.</p><button class="primary" id="kit">Get test assets</button></section>
 <section><div class="row"><h2>Test balances</h2><button id="refresh">Refresh</button></div><div id="state"></div><details><summary>Contracts &amp; transactions</summary><div id="addresses"></div></details></section>
-<section><h2>02 &nbsp; Fund the pool</h2><p>Deposit 100 TEST-USDT. Principal and interest unlock together.</p>
+<section><h2>02 &nbsp; Fixed-term savings</h2><p>Deposit 100 TEST-USDT. Principal and interest unlock together.</p>
 <select id="term" aria-label="Lock period"><option value="1">1 month · 5.91% APR</option><option value="3">3 months · 6.58% APR</option><option value="6">6 months · 6.75% APR</option><option value="12">12 months · 6.95% APR</option></select>
 <div class="row"><button id="allow">Approve 100 USDT</button><button id="save">Deposit 100 USDT</button></div>
-<div class="row"><label>Deposit ID<input value="1" id="depositId" inputmode="numeric"></label><button id="redeem">Redeem at maturity</button></div></section>
+<div class="row"><label>Deposit ID<input value="1" id="depositId" inputmode="numeric"></label><button id="readDeposit">View deposit</button></div><div id="depositInfo"></div><strong id="countdown"></strong><button id="redeem">Redeem at maturity</button></section>
 <section id="market"><h2>03 &nbsp; Configure mock market</h2><p>Operator only. Floor quotes expire after one hour. Test BEM price is fixed at 0.10 USDT per quote.</p>
 <div class="row"><label>Floor · USDT<input id="price" value="30" inputmode="decimal"></label><button id="quote">Publish test floor</button></div>
 <div class="row"><label>LTV · %<input id="ratio" value="70" inputmode="numeric"></label><button id="params">Set LTV &amp; line +10 pp</button></div></section>
-<section><h2>04 &nbsp; Borrow against a miner</h2>
+<section><h2>04 &nbsp; Borrow against a miner</h2><p id="feed"></p>
 <div class="row"><label>Miner ID<input id="token" value="12038" inputmode="numeric"></label><label>USDT amount<input id="amount" value="21" inputmode="decimal"></label></div>
 <button id="mint">Mint active test miner · 0.0087 BEM/day</button>
 <div class="row"><button id="approve">Approve this NFT</button><button id="borrow">Borrow USDT</button></div></section>
-<section><h2>05 &nbsp; Manage a position</h2>
+<section><h2>05 &nbsp; Manage a position</h2><p>To repay, approve the principal and BEM interest, then select Repay. The NFT returns to your wallet.</p>
 <div class="row"><label>Loan ID<input id="loanId" value="1" inputmode="numeric"></label><button id="read">Read position</button></div>
 <div id="position"></div>
 <div class="row"><button id="claim">Claim BEM</button><button id="take">Withdraw received BEM</button></div>
@@ -41,4 +41,4 @@
 <p id="recoveryNote">For a separate recovery test, publish a floor at or below the original trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./keccak.js"></script><script src="./console.js?v=kit97a"></script></html>
+<script src="./keccak.js"></script><script src="./console.js?v=live97b"></script></html>
