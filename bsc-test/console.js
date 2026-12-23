@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),wallet=window.okxwallet?.request?window.
 const rpc=(method,...params)=>wallet.request({method,params});
 const say=s=>$('status').textContent=s;
 const explorer='https://testnet.bscscan.com/';
-let user,manifest,ctx,busy=false,feeCap,netReady=false;
+let deployPrice,user,manifest,ctx,busy=false,feeCap,netReady=false;
 const key=()=> 'tapedefi.test97.v1.'+user;
 function word(x){
  const n=BigInt(x);
@@ -38,7 +38,7 @@ function bind(id,action){
    if(busy)return;
    busy=true;const b=$(id);b.disabled=true;
    try{if(id!=='connect')await guard();await action()}
-   catch(e){say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
+   catch(e){if(e.walletStage){say(e.message);return}say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
    finally{busy=false;b.disabled=false;$('deploy').disabled=!netReady||!!ctx}
  };
 }
@@ -50,14 +50,39 @@ async function receipt(hash){
  }
  throw Error('Confirmation pending. Check BscScan before retrying. '+hash);
 }
+// Deployment only. Mobile providers may quote 1 wei on chain 97.
+// Use a 0.1 gwei fallback matching the BSC Testnet RPCs, visible before signing.
+async function deploymentQuote(gas){
+ const reported=BigInt(await rpc('eth_gasPrice'));
+ const price=reported<100000000n?100000000n:reported;
+ const balance=BigInt(await rpc('eth_getBalance',user,'latest'));
+ const limit=gas*12n/10n;
+ $('preview').textContent='Balance '+fmt(balance,18)+' tBNB\nEstimate '+gas+' gas · '+fmt(price,9)+' gwei'+(price!==reported?' (testnet fallback)':'')+'\nEstimated fee '+fmt(gas*price,18)+' tBNB · Limit '+fmt(limit*price,18)+' tBNB';
+ return {price,enough:balance>=limit*price};
+}
 async function send(to,input){
  const tx={from:user,data:input,value:'0x0',chainId:'0x61'};
  if(to)tx.to=to;
  await guard();
  const gas=BigInt(await rpc('eth_estimateGas',tx));
  tx.gas=hex(gas*12n/10n);
+ if(!to){
+   const {price,enough}=await deploymentQuote(gas);
+   if(!enough)throw Error('Insufficient test gas.');
+   if(price!==deployPrice){deployPrice=price;throw Error('Gas price changed. Review the updated estimate before deploying.')}
+   tx.gasPrice=hex(price);
+ }
  await guard();say('Confirm in your test wallet…');
- const hash=await rpc('eth_sendTransaction',tx);
+ let hash;
+ try{
+   hash=await rpc('eth_sendTransaction',tx);
+   if(!/^0x[0-9a-f]{64}$/i.test(hash))throw Error('Invalid wallet response');
+ }catch(e){
+   const code=Number(e?.code);
+   const detail=String(e?.data?.message||e?.message||e).replace(/0x[0-9a-f]{70,}/gi,'[data]').slice(0,120);
+   const err=Error('Wallet returned no transaction hash'+(Number.isFinite(code)?' ('+code+')':'')+'. '+detail+' · Check wallet activity before retrying. If the wallet check fails again, try a desktop wallet on chain 97.');
+   err.walletStage=true;throw err;
+ }
  if(!to){$('hash').value=hash;try{localStorage.setItem(key(),hash)}catch{}}
  say('Waiting for confirmation · ');link($('status'),'tx',hash,'BscScan ↗');
  const r=await receipt(hash);
@@ -129,9 +154,9 @@ bind('connect',async()=>{
  const old=localStorage.getItem(key());
  if(old){$('hash').value=old;say('Checking previous deployment…');await restore(old);say('Deployment restored.');return}
  const gas=BigInt(await rpc('eth_estimateGas',{from:user,data:manifest.data}));
- const price=BigInt(await rpc('eth_gasPrice')),bal=BigInt(await rpc('eth_getBalance',user,'latest'));
- $('preview').textContent='Balance '+fmt(bal,18)+' tBNB\nEstimated '+gas+' gas · '+fmt(gas*price,18)+' tBNB';
- netReady=bal>=gas*price*12n/10n;
+ const quote=await deploymentQuote(gas);
+ deployPrice=quote.price;
+ netReady=quote.enough;
  say(netReady?'Ready · BSC Testnet only':'Insufficient test gas. Fund this wallet with tBNB, then reconnect.');
 });
 bind('deploy',async()=>{if(netReady&&!ctx){netReady=false;try{const r=await send(null,manifest.data);await restore(r.transactionHash)}catch(e){netReady=!$('hash').value;throw e}}});
