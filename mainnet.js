@@ -42,12 +42,12 @@ function loadWallet(id){
     $('chainBtn').classList.toggle('xl',network===196);
     $('chainBtn').title=n.chainName;
     $('chainBtn').setAttribute('aria-label',tr('切換網絡')+' · '+n.chainName);
-    for(const id of [56,196])$('net'+id).setAttribute('aria-pressed',String(network===id));
+    for(const id of Object.keys(networks).map(Number))$('net'+id).setAttribute('aria-pressed',String(network===id));
     $('walletBtn').innerHTML=on?tr('斷開連接'):'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg>'+tr('連接');
     $('walletBtn').setAttribute('aria-label',on?tr('斷開連接')+' '+wallet:tr('連接錢包'));
     $('walletBtn').title=on?wallet:tr('連接錢包');
     show('demoLabel','· '+n.chainName);
-    show('netHint',on?tr('已連接錢包'):'BSC / X Layer');
+    show('netHint',on?tr('已連接錢包'):'BSC / X Layer / Base');
 
   }
   $('choices').innerHTML=names.map((n,i)=>'<button lang="'+(i?codes[i]:'zh-HK')+'" aria-label="'+n+'">'+flag(i)+n+'</button>').join('');
@@ -56,6 +56,7 @@ function loadWallet(id){
     $('toast').hidden=true;show('notice','');applyLanguage();loadWallet(wallet);$('current').focus();
   });
   function useNetwork(id,account){
+    if(network!==id){selected='';field.value=''}
     network=id;remember('network',String(id));loadWallet(account);
   }
   function listen(p){
@@ -110,10 +111,10 @@ function loadWallet(id){
   }
 
   $('walletBtn').onclick=()=>{if(connected()){++epoch;closeMenus();$('toast').hidden=true;loadWallet('')}else requestWallet(network)};
-  for(const id of [56,196])$('net'+id).onclick=()=>{
+  for(const id of Object.keys(networks).map(Number))$('net'+id).onclick=()=>{
     closeMenus();if(network===id)return;
     if(connected())requestWallet(id);
-    else{useNetwork(id,wallet);notify('BSC / X Layer'+' · '+networks[id].chainName)}
+    else{useNetwork(id,wallet);notify('BSC / X Layer / Base'+' · '+networks[id].chainName)}
   };
   function route(){
     const active=['#account','#vaults'].includes(location.hash);
@@ -245,7 +246,17 @@ async function refreshLive(){
  const n=++serial
  for(const x of document.querySelectorAll('[data-live]'))x.textContent=L(x.dataset.live)
  $('scope').textContent=L('intro');field.title=L('hint')
- if(network!==56){$('scope').textContent=L('locked');$('readout').textContent='BNB Smart Chain · 56';field.disabled=true;box.querySelector('button').disabled=true;loading=false;return}
+ const away=network!==56
+ document.body.classList.toggle('away56',away)
+ $('saveChain').hidden=!away
+ box.querySelector('form').hidden=away
+ if(away){
+  $('scope').textContent=networks[network].chainName+' · '+L('locked')
+  const hint=['切換至 BSC 查看礦機與儲蓄','Switch to BSC for miners and savings','マイナーと貯蓄は BSC で表示','채굴기와 예금은 BSC에서 확인','Chuyển sang BSC để xem máy đào và tiết kiệm','เปลี่ยนเป็น BSC เพื่อดูเครื่องขุดและเงินออม','Tukar ke BSC untuk pelombong dan simpanan','Beralih ke BSC untuk penambang dan tabungan','Перейдите в BSC для просмотра майнеров и вкладов'][lang]
+  $('readout').innerHTML='<p>'+hint+'</p><button type="button" class="btn">BNB Smart Chain ↗</button>'
+  $('readout').querySelector('button').onclick=()=>$('net56').click()
+  field.disabled=true;loading=false;return
+ }
  field.disabled=false;box.querySelector('button').disabled=false
  loading=true
  draw(cache)
