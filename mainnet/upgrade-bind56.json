@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "chainId": "56",
+  "createdAt": 1798033643970,
+  "meta": {
+    "name": "TAPEDEFI | Upgrade vault and bind two savings books",
+    "description": "BSC 56. One upgradeToAndCall with empty data, two bind calls. No transfers, approvals or unpausing.",
+    "createdFromSafeAddress": "0x0469c250f4f6134266B8d17762b576abBF7f0663"
+  },
+  "transactions": [
+    {
+      "to": "0x74cC116d2f2cBe6092443Da34251fc3A1AF58287",
+      "value": "0",
+      "data": "0x4f1ef2860000000000000000000000000223dbbafb5515857d65f6ba04f1a0d5e738c31f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xe5f6f66B28E3e15e85D496F34EAA275E168658C0",
+      "value": "0",
+      "data": "0x81bac14f00000000000000000000000074cc116d2f2cbe6092443da34251fc3a1af58287",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0x4Db1307eD52164398153Ad6742e39FaAbA480aa9",
+      "value": "0",
+      "data": "0x81bac14f00000000000000000000000074cc116d2f2cbe6092443da34251fc3a1af58287",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

@@ -6,6 +6,7 @@ const connected=()=>!!wallet
 function loadWallet(id){
  if(wallet!==id&&wallet){selected='';field.value=''}
  wallet=id
+ window.dispatchEvent(new Event("savingsContext"))
  $('address').textContent=id||''
  toolbar()
  refreshLive()
@@ -251,7 +252,7 @@ async function refreshLive(){
  }
  const n=++serial
  for(const x of document.querySelectorAll('[data-live]'))x.textContent=L(x.dataset.live)
- $('scope').textContent=L('intro');field.title=L('hint')
+ $('scope').textContent='BNB Smart Chain · 56';field.title=L('hint')
  const away=network!==56
  document.body.classList.toggle('away56',away)
  $('saveChain').hidden=!away

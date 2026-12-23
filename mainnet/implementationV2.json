@@ -1,0 +1,10 @@
+{
+  "chainId": 56,
+  "proxy": "0x74cC116d2f2cBe6092443Da34251fc3A1AF58287",
+  "implementation": "0x0223DBBaFB5515857D65f6ba04f1a0D5E738c31F",
+  "tx": "0x6ecb20c6ec4a4060a3dc95ae36fb42c25eea380bd50ad98f1b6345d1dd8eb996",
+  "block": 141035215,
+  "blockHash": "0xe2f1cbf4f4e76b964d30d494984d3a24a0f52d2ee6fdb44a019a80a16729f160",
+  "runtimeHash": "0xcc5bf3122dd0fa7f4a77ec14774c6680f176029f3a90233ca669e780716c088e",
+  "gasBNB": "0.000095377"
+}

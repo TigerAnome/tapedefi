@@ -91,3 +91,17 @@ body.away56 #account #mySavings{display:none!important}
 .interestFlow b{font:600 12px monospace;padding:3px 6px;border-radius:5px;background:#ffffff0d}
 .interestFlow strong{margin-left:auto;white-space:nowrap;font-size:17px;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.interestFlow{padding:11px 10px;gap:6px;font-size:13px}.interestFlow strong{font-size:14px}.interestFlow b{font-size:11px;padding:3px 4px}.interestFlow .glyph{width:20px;height:20px}}
+#pilot{margin-top:18px;font-size:14px}
+#pilot small,#pilotMsg,#positionMsg{color:#9db6ad;font-size:12px;overflow-wrap:anywhere}
+.chain56,.refs56,.chain56 span{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.chain56,.refs56{font-size:13px;padding:12px 0}
+.chain56 span{color:#f4d08a}
+.chain56 svg,#pilot .glyph{width:17px;height:17px;vertical-align:middle}
+#pilot a,#pilotMsg a,#positionMsg a,.chain56 button{color:var(--g)}
+.sa56{background:#123529;color:var(--g);padding:11px 12px;border-radius:11px;border:1px solid #337556;font-size:14px;font-weight:650;max-width:100%}
+#pilot .sa56{width:100%;margin:7px 0}
+.sa56:disabled{opacity:.55;cursor:default}
+.position56{padding:12px 0;border-bottom:1px solid #25362f}
+.position56 button{margin:8px 6px 0 0}
+#mySavings .metrics56 b,#pilot .liveRow strong{overflow-wrap:anywhere}
+#mySavings .fundTitle small{white-space:normal;text-align:right}

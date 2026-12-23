@@ -2,7 +2,7 @@
 
 BSC mainnet pilot deployed paused at block 141029934. No deposits are open. See pilot56.json for the six receipts and bytecode hashes. Three ERC1967 proxies are owned by the treasury Safe. At deployment the fixed cap was 100 USDT, the flexible cap was unset pending start, and the lending cap was zero.
 
-The unsigned bind56.json draft contains exactly two zero-value calls to bind the flexible and fixed proxies to the same PrincipalVault. Before signing, recheck chain 56, both proxy implementations, owner, paused status, empty vault links, zero principal and the target vault address against the deployment record. Both calls were simulated individually with eth_call from the Safe. This does not test the signing UI or execute the batch. Never use direct token transfers to fund interest or create deposits. Independent review and separate funding and launch decisions are outstanding.
+The superseded bind56.json draft contains exactly two zero-value calls to bind the flexible and fixed proxies to the same PrincipalVault. Before signing, recheck chain 56, both proxy implementations, owner, paused status, empty vault links, zero principal and the target vault address against the deployment record. Both calls were simulated individually with eth_call from the Safe. This does not test the signing UI or execute the batch. Never use direct token transfers to fund interest or create deposits. Independent review and separate funding and launch decisions are outstanding.
 
 ## Original standalone designs and historical testing
 
@@ -56,9 +56,11 @@ Use `node mainnet/preparePilot.cjs <payer> <pending-nonce> <treasury-Safe>` offl
 
 The fixed book has a shared 100 USDT cap across all four terms. The flexible book cap is set to 100 at start. The 365-day clock starts at funding, so a later deposit earns for the remaining time only. A single 100 USDT 12-month fixed position reserves the entire 6.95 USDT fixed budget. Interest comes from each book’s own reserve. Principal withdrawals depend on the shared hot balance. Use the verified refill procedure when hot liquidity is low.
 
-## Direct principal top-up candidate (V2, not active)
+## Direct principal top-up implementation (V2, awaiting governance)
 
-PrincipalVaultV2.sol is a proposed upgrade only. Do not send a direct top-up to the V1 deployment. Run `node mainnet/direct.test.cjs` for the local upgrade and redemption regression. Governance approval, independent review and live implementation verification are still outstanding.
+The V2 implementation was deployed separately at block 141035215. See implementationV2.json for the transaction and runtime hash. The V1 vault proxy still needs the Safe upgrade. Use upgrade-bind56.json only if the proxy is still V1 and both books are still unbound. Do not execute the old bind56.json as well. The new unsigned draft contains three zero-value calls, upgradeToAndCall with empty initialization data followed by two binds. All three calls were simulated individually. Check the exact targets, selector, implementation and vault in the signer UI. No reserve funding or deposit activation is included.
+
+The website checks the implementation slots and bindings on BSC before showing transaction actions. The pilot reads up to 500 historical fixed positions and fails closed above that limit. Introduce an indexed position query before scaling. Verify the chain, proxy slots, balances, interest budgets, unpause decisions and emergency controls independently before admitting funds. Do not send a direct top-up to the V1 deployment. Run `node mainnet/direct.test.cjs` for the local upgrade and redemption regression. Governance approval, independent review and live implementation verification are still outstanding.
 
 With V2, treasury operators check the verified USDT balance of the principal proxy and manually approve a normal USDT transfer to it. No vault allowance or refill call is needed. The previous pull entry point reverts. The Safe still controls upgrades. Funding interest reserves is a separate process and is unchanged.
 
