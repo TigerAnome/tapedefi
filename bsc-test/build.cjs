@@ -9,7 +9,7 @@ const data='0x'+contracts.Sandbox.evm.bytecode.object;
 console.log('Init bytes',(data.length-2)/2);
 if(data.length>49152*2+2)throw Error('init too large');
 const abi={};
-for(const name of ['DynamicLending','TestPoD','CapacityLending','Pool','Lending','MinerVault','TestCoin','SmallMiner','Sandbox','SharedTest','DemoMiner','UpgradeableBeacon'])abi[name]=contracts[name].abi;
+for(const name of ['SettlementVault','DynamicLending','TestPoD','CapacityLending','Pool','Lending','MinerVault','TestCoin','SmallMiner','Sandbox','SharedTest','DemoMiner','UpgradeableBeacon'])abi[name]=contracts[name].abi;
 fs.writeFileSync('abi.json',JSON.stringify(abi));
 fs.writeFileSync('deployment.json',JSON.stringify({data,topic:id('Ready(address,address,address,address,address,address)')}));
 module.exports=contracts;

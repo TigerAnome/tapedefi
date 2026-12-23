@@ -58,14 +58,25 @@ function bind(id,action){
  $(id).onclick=async()=>{
    if(busy||(sharedRoot&&['deploy','restore'].includes(id))||(!operator&&adminActions.includes(id)))return;
    busy=true;const b=$(id);b.disabled=true;
+   const selection=[$('loanId'),$('depositId'),$('token')];selection.forEach(el=>el.readOnly=true)
    try{if(id!=='connect')await guard();
      if(ctx&&!['connect','read','refresh','readDeposit'].includes(id)){
-       if(['approve','borrow','recover'].includes(id))await watch();
-       else void watch()
+       void watch()
+       if(loanControls.includes(id))await syncLoan()
+       if(id==='redeem')await showDeposit()
+       if((loanControls.includes(id)||id==='redeem')&&(b.disabled||b.hidden))throw Error('Action unavailable. Check current status.')
+       b.disabled=true
      }
      await action()}
    catch(e){if(e.walletStage){say(e.message);return}say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
-   finally{busy=false;b.disabled=id==='borrow'&&!lastValue;$('deploy').disabled=!netReady||!!ctx}
+   finally{
+     if(gated.has(id)){
+       if(loanControls.includes(id))await syncLoan()
+       else if(id==='allow'||id==='save')await syncSavings()
+       else if(id==='redeem')await showDeposit()
+       else await updateValue()
+     }else b.disabled=false
+     selection.forEach(el=>el.readOnly=false);busy=false;$('deploy').disabled=!netReady||!!ctx}
  };
 }
 async function receipt(hash){
@@ -153,8 +164,7 @@ async function refresh(){
  $('ltv').textContent=fmt(ltv,2)+'%';$('line').textContent=fmt(line,2)+'%';$('apr').textContent=fmt(apr,2)+'%';
  $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Deposits '+d+' · Loans '+n;
  $('position').textContent='';
- void watch();await updateValue();
- if($('depositId').value)await showDeposit();
+ void watch();await Promise.all([updateValue(),showDeposit(),syncLoan(),syncSavings()]);
 
 }
 $('copy').onclick=async()=>{
@@ -229,15 +239,92 @@ function clock(){
  $('countdown').textContent=!endTime?'':t?'Unlocks in '+Math.floor(t/86400)+'d '+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':'):'Matured';
 }
 setInterval(clock,1000);
-async function showDeposit(){
- const id=value('depositId');
- const d=words(await rpc('eth_call',{to:ctx.pool,data:data('b02c43d0',id)},'latest'));
- if(addr(d[0])!==user){$('depositInfo').textContent='No deposit for this wallet at that ID.';endTime=0;clock();return}
- const earned=await read(ctx.pool,'f52981f4',id);
- $('depositInfo').textContent='Deposit #'+id+' · '+fmt(d[1])+' USDT · APR '+fmt(d[4],2)+'% · Accrued '+fmt(earned)+' USDT · '+(d[6]?'Redeemed':'Due at maturity '+fmt(d[1]+d[5])+' USDT');
- endTime=d[6]?0:Number(d[3]);clock();
+// A fresh snapshot governs each group. Invalidate late responses on ID changes.
+const loanControls=['principal','fee','claim','take','repay','recover']
+const gated=new Set([...loanControls,'allow','save','redeem','approve','borrow'])
+function toggle(id,enabled,visible=true){
+ $(id).hidden=!visible
+ $(id).disabled=!enabled
+ if(id==='recover')$('recoveryNote').hidden=!visible
 }
-$('depositId').oninput=()=>{endTime=0;clock();$('depositInfo').textContent=''};
+let savingsSeq=0
+async function syncSavings(){
+ const seq=++savingsSeq
+ toggle('allow',false);toggle('save',false)
+ try{
+  const tag=(await pinned()).number
+  const [[balance],[allowed]]=await Promise.all([atBlock(tag,ctx.usdt,'70a08231',user),atBlock(tag,ctx.usdt,'dd62ed3e',user,ctx.pool)])
+  if(seq!==savingsSeq)return
+  toggle('allow',balance>=100000000n&&allowed<100000000n)
+  toggle('save',balance>=100000000n&&allowed>=100000000n)
+ }catch{}
+}
+let loanSeq=0,depositSeq=0,loanTimer,depositTimer
+function resetLoan(){
+ loanSeq++
+ for(const id of loanControls)toggle(id,false,false)
+ $('position').replaceChildren()
+}
+function resetDeposit(){
+ depositSeq++;toggle('redeem',false);endTime=0;clock();$('depositInfo').replaceChildren()
+}
+async function syncLoan(){
+ resetLoan()
+ const seq=loanSeq,key=$('loanId').value.trim()
+ if(!ctx||!/^\d+$/.test(key))return
+ try{
+  const id=BigInt(key),tag=(await pinned()).number,l=ctx.lending
+  const p=await atBlock(tag,l,'99fbab88',id)
+  if(seq!==loanSeq)return
+  const mine=addr(p[0])===user,active=p[9]===1n
+  if(!p[9]||!mine&&!active){$('position').textContent=label('No matching loan.','查無該筆借款。');return}
+  const one=async(to,fn,...args)=>(await atBlock(tag,to,fn,...args))[0]
+  const vault=addr(p[2])
+  const [balance,fee,principalOK,feeOK,pending,v]=await Promise.all([
+   mine?one(ctx.bem,'70a08231',vault).catch(()=>null):null,
+   active?one(l,'e7b69e74',id):0n,
+   mine&&active?one(ctx.usdt,'dd62ed3e',user,ctx.pool):0n,
+   mine&&active?one(ctx.bem,'dd62ed3e',user,l):0n,
+   mine&&active?one(ctx.miner,'af6e6238',p[1]).catch(()=>null):null,
+   active?valuation(p[1],tag).catch(()=>null):null
+  ])
+  if(seq!==loanSeq)return
+  const box=$('position')
+  const status=label(['','Active','Repaid','Recovered'],['','借款中','已還清','已回收'])[Number(p[9])]
+  box.textContent='NFT #'+p[1]+' · '+status+' · '+label('Debt ','未還本金 ')+fmt(active?p[5]:0n)+' USDT · '+label('Interest ','應付利息 ')+fmt(fee,8)+' BEM · '
+  if(active)box.append(label('Opening ','開倉 ')+fmt(p[4])+' · '+label('Trigger ','清算線 ')+fmt(p[6])+' · '+label('Now ','目前 ')+(v?.[11]?fmt(v[3]):'—')+' USDT · ')
+  link(box,'address',vault,label('Vault ↗','金庫 ↗'))
+  if(mine){
+   box.append(' · '+label('In vault ','金庫餘額 ')+(balance==null?'—':fmt(balance,8))+' BEM')
+   toggle('take',balance>0n,balance>0n)
+   if(active){
+    toggle('claim',pending>0n)
+    toggle('principal',principalOK<p[5])
+    const ready=feeOK>fee
+    toggle('fee',!ready)
+    toggle('repay',principalOK>=p[5]&&ready)
+   }
+  }
+  const recoverable=!!(active&&v?.[11]&&v[3]<=p[6])
+  toggle('recover',recoverable,recoverable)
+ }catch{if(seq===loanSeq){resetLoan();$('position').textContent=label('Loan data unavailable. Refresh.','暫時無法讀取，請重新整理。')}}
+}
+$('loanId').oninput=()=>{resetLoan();clearTimeout(loanTimer);loanTimer=setTimeout(syncLoan,300)}
+$('depositId').oninput=()=>{resetDeposit();clearTimeout(depositTimer);depositTimer=setTimeout(showDeposit,300)}
+async function showDeposit(){
+ resetDeposit()
+ const seq=depositSeq,key=$('depositId').value.trim()
+ if(!ctx||!/^\d+$/.test(key))return
+ try{
+  const id=BigInt(key),block=await pinned()
+  const [d,[earned]]=await Promise.all([atBlock(block.number,ctx.pool,'b02c43d0',id),atBlock(block.number,ctx.pool,'f52981f4',id)])
+  if(seq!==depositSeq)return
+  if(addr(d[0])!==user){$('depositInfo').textContent=label('No deposit for this wallet at that ID.','此錢包沒有該筆存款。');return}
+  $('depositInfo').textContent='Deposit #'+id+' · '+fmt(d[1])+' USDT · APR '+fmt(d[4],2)+'% · Accrued '+fmt(earned)+' USDT · '+(d[6]?'Redeemed':'Due at maturity '+fmt(d[1]+d[5])+' USDT')
+  endTime=d[6]?0:Number(d[3]);clock()
+  toggle('redeem',!d[6]&&BigInt(block.timestamp)>=d[3],!d[6])
+ }catch{if(seq===depositSeq)$('depositInfo').textContent=label('Deposit data unavailable. Refresh.','存款資料暫時無法讀取。')}
+}
 bind('readDeposit',showDeposit);
 bind('redeem',()=>send(ctx.pool,data('db006a75',value('depositId'))));
 bind('quote',()=>send(ctx.lending,'0x9fb2fff4'));
@@ -252,14 +339,16 @@ async function valuation(id,tag){
  return v;
 }
 function clearValue(message){
- lastValue=null;$('borrow').disabled=true;$('feed').textContent=message;$('metrics').replaceChildren();
+ lastValue=null;$('approve').disabled=true;$('borrow').disabled=true;$('feed').textContent=message;$('metrics').replaceChildren();
 }
 async function updateValue(){
  const seq=++requestNo;
  if(!ctx||!/^\d+$/.test($('token').value))return clearValue('Select a test miner to see its valuation.');
  const id=value('token');
  try{
-  const block=await pinned(),v=await valuation(id,block.number);
+  const block=await pinned()
+  const [v,[holder],[approved]]=await Promise.all([valuation(id,block.number),atBlock(block.number,ctx.miner,'6352211e',id),atBlock(block.number,ctx.miner,'081812fc',id)])
+  const owned=addr(holder)===user,authorized=addr(approved)===ctx.lending
   if(seq!==requestNo||$('token').value!==String(id))return;
   const [daily,unit,ref,accepted,limit,trigger,time,fx,liq,risk,rev,usable,terms]=v;
   const date=t=>new Date(Number(t)*1000).toLocaleString();
@@ -275,11 +364,18 @@ async function updateValue(){
     metric('Borrow limit',usable?fmt(limit)+' USDT':'—')+
     metric('Recovery if opened now',usable?fmt(trigger)+' USDT':'—')+
     metric('Report #'+rev+' · updated',date(time));
-  lastValue=usable?{id,terms}:null;
-  $('borrow').disabled=!usable;
+  lastValue=usable&&owned&&authorized?{id,terms,limit}:null;
+  $('approve').disabled=!usable||!owned||authorized;
+  checkAmount()
+  if(!owned){$('feed').textContent=label('Miner is in custody or not owned by this account.','礦機已抵押或不屬於目前錢包。');return}
   $('feed').textContent=usable?'Manual test data · Valid until '+date(time+3600n)+'. Recovery uses the opening valuation.':'Borrowing unavailable. Check eligibility and quote freshness. You can still repay.';
  }catch(e){if(seq===requestNo)clearValue('Stale · last success '+(lastValTime||'—')+' · Repayment remains available.')}
 }
+function checkAmount(){
+ try{const amount=value('amount',6);$('borrow').disabled=!lastValue||!amount||amount>lastValue.limit}
+ catch{$('borrow').disabled=true}
+}
+$('amount').oninput=checkAmount
 $('token').oninput=()=>{requestNo++;clearValue('Checking miner…');clearTimeout(delay);delay=setTimeout(updateValue,300)};
 const warnings={declineBps:1500n,nearBps:500n};
 let riskSeq=0,previousH,lastSuccess=''
@@ -351,7 +447,7 @@ async function watch(){
  catch{if(n===riskSeq){riskSeq++;$('riskTime').textContent='Stale · last successful update '+(lastSuccess||'—');$('riskCards').replaceChildren()}}
  finally{clearTimeout(timeout)}
 }
-function poll(){if(ctx&&!busy&&!document.hidden){updateValue();watch()}}
+function poll(){if(ctx&&!busy&&!document.hidden){updateValue();watch();syncLoan();showDeposit();syncSavings()}}
 setInterval(poll,45000);document.addEventListener('visibilitychange',poll)
 
 bind('borrow',async()=>{
@@ -364,20 +460,16 @@ bind('borrow',async()=>{
  await send(ctx.lending,data('e58f8ef4',id,amount,shown.terms));
 });
 const loanId=()=>value('loanId');
-async function position(showValue=false){
+async function position(){
  const id=loanId(),l=ctx.lending,tag=await rpc('eth_blockNumber');
  const p=words(await rpc('eth_call',{to:l,data:data('99fbab88',id)},tag));
  if(!p[9]||addr(p[0])!==user)throw Error('No loan for this wallet at that ID.');
  const fee=(await atBlock(tag,l,'e7b69e74',id))[0];
  $('position').textContent='NFT #'+p[1]+' · '+['','Active','Repaid','Recovered'][Number(p[9])]+' · Principal '+fmt(p[5])+' USDT · Opening value '+fmt(p[4])+' USDT · Trigger '+fmt(p[6])+' USDT · Interest '+fmt(fee,8)+' BEM · ';
  link($('position'),'address',addr(p[2]),'Vault ↗');
- if(p[9]===1n&&showValue)try{
-   const v=await valuation(p[1],tag);
-   $('position').append(v[11]?' · Current '+fmt(v[3])+' USDT'+(v[3]<=p[6]?' · Recovery threshold reached':''):' · Current valuation unavailable');
- }catch{}
  return {id,p,fee};
 }
-bind('read',()=>position(true));
+bind('read',syncLoan);
 bind('claim',()=>send(ctx.lending,data('71baa1af',loanId(),1)));
 bind('take',()=>send(ctx.lending,data('71baa1af',loanId(),0)));
 bind('principal',async()=>send(ctx.usdt,data('095ea7b3',ctx.pool,(await position()).p[5])));
@@ -392,7 +484,7 @@ bind('repay',async()=>{
  if(approved<fee)throw Error('Approve the current BEM fee before repaying.');
  const cap=fee+p[5]*p[7]*100000000n/(365n*24n*10000n*p[8])+1n;
  await send(ctx.lending,data('d8aed145',id,approved<cap?approved:cap));
- await position();
+ await syncLoan();
 });
 bind('recover',async()=>{
  const tag=(await pinned()).number,id=loanId(),p=await atBlock(tag,ctx.lending,'99fbab88',id),v=await valuation(p[1],tag)
@@ -525,7 +617,14 @@ async function gasHint(){
   $('gasHint').style.color=gas?'#58f6b5':'#ffbd64'
  }catch{$('gasHint').textContent=label('Gas balance unavailable','無法讀取手續費餘額')}
 }
+toggle('allow',false);toggle('save',false);resetLoan();resetDeposit();$('borrow').disabled=$('approve').disabled=true
 if(zh){
+ $('repay').textContent='還款並取回礦機及 BEM'
+ $('take').textContent='提取金庫餘額'
+ $('claim').textContent='領取挖礦收益'
+ $('redeem').textContent='到期取回本息'
+ $('recover').textContent='執行官方回收'
+ $('repayInfo').textContent='依序授權本金與利息後還款。礦機和金庫中的 BEM 會一併退回。如果仍有餘額，可單獨提取。'
  document.documentElement.lang='zh-HK'
  document.querySelector('h1').textContent='小算力礦機抵押借款'
  $('purpose').textContent='僅限 BSC 測試網（97）。不需要部署合約，不使用真實資產。'
