@@ -82,12 +82,15 @@ function currentBalance(s){
 }
 // Wallet amounts use 18 decimals. Floor presets to whole milli-USDT.
 const presetMillis=(balance,percent)=>balance*BigInt(percent)/(100n*10n**15n)
+function presetText(balance,percent){
+ const m=presetMillis(balance,percent)
+ return String(m/1000n)+'.'+String(m%1000n).padStart(3,'0')
+}
 const ratios=[...$('saveRatios').children]
 for(const btn of ratios)btn.onclick=()=>{
  if(sending||!currentBalance(snap)){paint();return}
  const percent=Number(btn.dataset.ratio)
- const m=presetMillis(snap.balance,percent)
- input.value=String(m/1000n)+'.'+String(m%1000n).padStart(3,'0')
+ input.value=presetText(snap.balance,percent)
  updateInput(percent)
 }
 $('estimate').onclick=()=>{expanded=true;details();if(!amount())input.focus()}
@@ -162,7 +165,7 @@ async function read(url,who){
 }
 async function refresh(reset=false){
  const id=++seq,who=wallet
- if(reset){flow=0;done=false;minBlock=0n;if(ratio){input.value='';ratio=0;details()}context++;draft=null;notice='';snap=null;bad=false;$('pilotMsg').textContent='';paint()}
+ if(reset){flow=0;done=false;minBlock=0n;if(ratio){input.value='';ratio=0;details()}context++;withdrawRatio=0;draft=null;notice='';snap=null;bad=false;$('pilotMsg').textContent='';paint()}
  if(network!==56)return
  for(const url of ['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org']){
   try{
@@ -211,7 +214,8 @@ function depositControl(s,n){
  '<small>'+i+' / 5 · '+names[i-1]+'</small>'+
  '<button type="button" class="sa56" data-do="'+(approved?'deposit':'approve')+'" '+(enabled?'':'disabled')+'>'+icon+title+'</button></div>'
 }
-let draft=null,notice='',context=0
+const withdrawalAmount=(max,percent)=>max*BigInt(percent)/100n
+let withdrawRatio=0,draft=null,notice='',context=0
 function paint(){
  input.disabled=sending
  document.querySelectorAll('[data-plan]').forEach(x=>x.disabled=sending)
@@ -245,7 +249,7 @@ function paint(){
  row56(tag('wallet',val('principal')),moneyIf(s&&s.flex+fixed))+row56(tag('earn',val('earned')),moneyIf(s&&s.earned+due))+
  (s&&wallet?((s.flex||s.earned)?'<div class="position56">'+val('flex')+row56(val('earned'),money(s.earned)) +
  (s.flex?row56(val('availableNow'),money(max,18))+(max<s.flex?row56(val('refill'),money(s.flex-max,18)):'')+
- (max?'<label class="amount56">'+val('withdraw')+'<input inputmode="decimal" id="principal56" autocomplete="off" '+(sending?'disabled':'')+'> USDT</label>':''):'')+
+ '<label class="amount56">'+val('withdraw')+'<input inputmode="decimal" id="principal56" autocomplete="off" '+(!ready||!max?'disabled':'')+'> USDT</label><div id="withdrawRatios"></div>':'')+
  act('collect',!ready||!s.earned)+act('withdraw',!ready||!max)+act('both',!ready||!max||!s.earned)+
  '<small class="steps56">'+val('twoTx')+'</small>'+'</div>':'')+
  s.positions.map(r=>'<div class="position56">'+row56(val('fixed')+' #'+r.id,money(r.n))+row56(val('earned'),money(r.due))+row56(val('unlock'),'<span data-end="'+r.end+'"></span>')+act('collect',!ready||!r.due,r.id)+act(r.due?'both':'withdraw',!ready||s.now<r.end||s.liquid<r.n,r.id)+'</div>').join(''):'')+
@@ -254,10 +258,27 @@ function paint(){
  $('positionMsg').innerHTML=notice
  const el=$('principal56')
  if(el){
-  el.value=draft??(max<s.flex?'':exact(max))
+  if(!max){draft=null;withdrawRatio=0}
+  if(withdrawRatio&&draft!==exact(withdrawalAmount(max,withdrawRatio)))withdrawRatio=0
+  el.value=draft??(max===s.flex?exact(max):'')
   el.placeholder='0.00'
-  el.oninput=()=>{draft=el.value;validate()}
+  const presets=$('withdrawRatios')
+  for(const source of ratios){
+   const percent=Number(source.dataset.ratio)
+   const btn=document.createElement('button')
+   btn.type='button';btn.textContent=percent+'%';btn.dataset.percent=percent
+   btn.disabled=!ready||!currentBalance(s)||!withdrawalAmount(max,percent)
+   btn.onclick=()=>{
+    if(sending||snap!==s||!currentBalance(s)){paint();return}
+    withdrawRatio=percent
+    draft=el.value=exact(withdrawalAmount(max,percent))
+    validate()
+   }
+   presets.append(btn)
+  }
+  el.oninput=()=>{withdrawRatio=0;draft=el.value;validate()}
   function validate(){
+   for(const btn of presets.children)btn.setAttribute('aria-pressed',String(Number(btn.dataset.percent)===withdrawRatio))
    const x=amount(el)
    el.setAttribute('aria-invalid',String(!!el.value&&(!x||x>max)))
    for(const k of ['withdraw','both'])$('mySavings').querySelector('[data-id=""][data-do="'+k+'"]').disabled=!ready||!x||x>max||(k==='both'&&!s.earned)
@@ -346,7 +367,7 @@ async function action(e){
   }
   const pair=k==='both'&&!id
   await send(to,cal,(pair?'1/2 '+val('withdraw'):val(k))+' · '+label)
-  if(!id&&(pair||k==='withdraw')&&context===version)draft=null
+  if(!id&&(pair||k==='withdraw')&&context===version){withdrawRatio=0;draft=null}
   if(pair){
    paid=true
    await send(F,data('4e71d92d'),'2/2 '+val('collect'))
