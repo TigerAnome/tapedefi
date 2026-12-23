@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>document.getElementById(id),wallet=window.okxwallet?.request?window.okxwallet:window.ethereum;
+const $=id=>document.getElementById(id);
+let wallet=detectWallet();
 async function rpc(method,...params){
  const result=wallet.request({method,params});
  if(!['eth_call','eth_getBlockByNumber','eth_blockNumber','eth_chainId'].includes(method))return result;
@@ -119,7 +120,7 @@ async function send(to,input,step){
    const field=input.startsWith('0xe58f8ef4')?'loanId':input.startsWith('0xe2bbb158')?'depositId':null;
    if(field&&log){$(field).value=BigInt(log.topics[1]).toString();try{localStorage.setItem(key()+sharedRoot+field,$(field).value)}catch{}}
  }
- if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh().catch(()=>say('Confirmed · Refresh unavailable'))}
+ if(to&&!step){void gasHint();void poolHealth();link($('addresses'),'tx',hash,hash);await refresh().catch(()=>say('Confirmed · Refresh unavailable'))}
  return r;
 }
 async function restore(hash){
@@ -178,7 +179,7 @@ async function selectNetwork(){
 }
 bind('connect',async()=>{
  netReady=false;$('deploy').disabled=true;
- if(!wallet)throw Error('Open this page in a wallet DApp browser.');
+ wallet=detectWallet();if(!wallet){walletHint();say($('availability').textContent);return}
  user=(await rpc('eth_requestAccounts'))[0].toLowerCase();
  try{await selectNetwork()}
  catch(e){
@@ -199,8 +200,8 @@ bind('connect',async()=>{
    $('token').value='';
    $('addresses').replaceChildren();
    for(const [k,a] of Object.entries({root:sharedRoot,...ctx}))link($('addresses'),'address',a,k+' · '+a);
-   await refresh();
-   $('shared').hidden=true;$('console').hidden=false;say('Connected to the shared test pool.');if(location.hash==='#vaultList')$('vaultList').scrollIntoView();
+   $('shared').hidden=true;$('console').hidden=false;void gasHint();await refresh();
+   say(label('Connected to the shared test pool.','已連接共用測試池。'));if(location.hash==='#vaultList')$('vaultList').scrollIntoView();
    return;
  }
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
@@ -475,8 +476,7 @@ async function mobileDeploy(){
 async function resolveRoot(root){
  if(!/^0x[0-9a-f]{40}$/i.test(root)||!await hasCode(root))throw Error('Missing test deployment.');
  const addresses={};
- for(const [k,fn] of Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}))
-   addresses[k]=addr(await read(root,fn));
+ await Promise.all(Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}).map(async([k,fn])=>{addresses[k]=addr(await read(root,fn))}));
  const codes=await Promise.all(Object.values(addresses).map(hasCode));
  if(!codes.every(Boolean))throw Error('Missing contract code.');
  if(addr(await read(addresses.pool,'481c6a75'))!==addresses.lending)throw Error('Manager mismatch.');
@@ -487,3 +487,55 @@ async function resolveRoot(root){
    if(addr(await read(a,'8da5cb5b'))!==owner)throw Error('Admin mismatch. Stopped.');
  return addresses;
 }
+const zh=new URLSearchParams(location.search).get('lang')==='zh'
+const label=(a,b)=>zh?b:a
+function detectWallet(){
+ return [window.bitkeep?.ethereum,window.bitget?.ethereum,window.okxwallet,window.ethereum].find(w=>typeof w?.request==='function')
+}
+const testPool='0xe8B93B0dd8803Dd96460250cB5dCE1b7A7194a12',testLoan='0xa8544a1fC60FFab49d6dA425935F29201cF31227'
+function walletHint(){
+ $('availability').textContent=detectWallet()?label('Wallet detected. Connect on chain 97, then get test assets.','已偵測到錢包。連接 BSC 測試網後，先領取測試資產。'):label('No wallet detected. Copy this link into the Bitget Wallet DApp browser.','未偵測到錢包。請複製連結，貼到 Bitget Wallet 的 DApp 瀏覽器開啟。')
+ $('startTest').textContent=detectWallet()?label('Connect','連接錢包'):label('Copy test link','複製測試連結')
+}
+async function poolHealth(){
+ if(document.hidden)return
+ const panel=$('poolHealth')
+ for(const url of Array.from($('node').options,x=>x.value)){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000)
+  try{
+   async function request(method,...params){
+    const r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method,id:1,params})})
+    const j=await r.json();if(j.result==null)throw Error('RPC');return j.result
+   }
+   const [chain,b]=await Promise.all([request('eth_chainId'),request('eth_getBlockByNumber','latest',false)])
+   if(BigInt(chain)!==97n||!Number(b.timestamp)||Math.abs(Date.now()-Number(b.timestamp)*1000)>120000)throw Error('Stale')
+   const call=async(to,fn)=>BigInt(await request('eth_call',{to,data:'0x'+fn},b.number))
+   const [principal,outstanding,fresh,time]=await Promise.all([call(testPool,'ba5d3078'),call(testPool,'e50d33e3'),call(testLoan,'b466b76f'),call(testLoan,'ba44000d')])
+   panel.style.color=fresh?'#58f6b5':'#ffbd64'
+   panel.textContent=label('Liquidity','可用資金')+' · '+fmt(principal-outstanding)+' TEST-USDT · '+(fresh?label('Quote valid until ','報價有效至 ')+new Date(Number(time+3600n)*1000).toLocaleString():label('Quote expired. New loans paused.','報價已過期，暫停新增借款。'))+' · #'+BigInt(b.number)
+   return
+  }catch{}finally{clearTimeout(timer)}
+ }
+ panel.style.color='#ffbd64';panel.textContent=label('RPC unavailable · check again in wallet','未能讀取公開節點，請連接錢包查詢')
+}
+async function gasHint(){
+ try{
+  const gas=BigInt(await rpc('eth_getBalance',user,'latest'))
+  $('gasHint').textContent=fmt(gas,18)+' tBNB · '+(gas?label('Test gas balance','測試網手續費餘額'):label('You need test gas before claiming assets.','領取資產前需要測試網手續費，請先取得 tBNB。'))
+  $('gasHint').style.color=gas?'#58f6b5':'#ffbd64'
+ }catch{$('gasHint').textContent=label('Gas balance unavailable','無法讀取手續費餘額')}
+}
+if(zh){
+ document.documentElement.lang='zh-HK'
+ document.querySelector('h1').textContent='小算力礦機抵押借款'
+ $('purpose').textContent='僅限 BSC 測試網（97）。不需要部署合約，不使用真實資產。'
+ $('shared').querySelector('h2').textContent='測試入口'
+ $('steps').textContent='準備少量 tBNB 支付手續費。領取測試資產後，可直接授權礦機並借款，無需先存款。'
+ for(const [id,t] of Object.entries({connect:'連接',kit:'領取測試資產',approve:'授權這台礦機',borrow:'借款',read:'查詢借款',principal:'授權本金',fee:'授權利息',repay:'還款',allow:'授權 100 USDT',save:'存入 100 USDT',refresh:'重新整理'}))$(id).textContent=t
+}
+walletHint();setTimeout(walletHint,1500)
+$('startTest').onclick=async()=>{
+ if(detectWallet())return $('connect').click()
+ try{await navigator.clipboard.writeText(location.href);say(label('Copied. Paste into your wallet browser.','已複製，請貼到錢包瀏覽器中。'))}catch{say(location.href)}
+}
+poolHealth();setInterval(poolHealth,45000)

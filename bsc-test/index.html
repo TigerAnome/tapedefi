@@ -8,6 +8,8 @@
 <h1>Small miner lending</h1><p id="purpose">BSC Testnet only. Use test assets. No real USDT, BEM or NFTs.</p>
 <article><div>Max LTV<b id="ltv">70%</b></div><div>Recovery<b id="line">80%</b></div><div>Loan APR<b id="apr">8%</b></div></article>
 <div id="status" role="status"></div>
+<section id="shared"><h2>Test access</h2><div id="availability"></div><button class="primary" id="startTest">Connect</button><p id="steps">Keep some tBNB for gas. Get test assets, approve the miner, then borrow. No deposit required.</p></section>
+<div id="poolHealth" style="font-size:13px;margin:15px 0">BSC Testnet · 97 …</div>
 <details id="help" style="margin-top:16px">
 <summary style="color:#58f6b5;cursor:pointer">Network setup · BSC Testnet</summary>
 <p>If BSC Testnet is already listed, select it in your wallet and reconnect. Otherwise choose an RPC and retry. To add it manually, use the settings below.</p>
@@ -15,11 +17,11 @@
 <p>BSC Testnet · Chain ID 97 · tBNB<br>https://testnet.bscscan.com</p>
 <div class="row"><button id="copy">Copy RPC</button><button id="retry">Retry connection</button></div>
 </details>
-<section id="shared"><h2>Shared test pool</h2><div id="availability">Connect on chain 97 to use test assets.</div></section>
+
 <section id="deployBox" hidden><h2>01 &nbsp; Deploy test contracts</h2><div id="intro">One transaction creates the pool and lending proxies, vault beacon, mock miner, test USDT and test BEM. No token approval or payment to a third party.</div>
 <div id="preview">Connect to estimate gas.</div><button class="primary" id="deploy" disabled>Deploy on BSC Testnet</button>
 <a id="mode" href="?operator=1&amp;mobile=1">Use three-step mobile deployment ↗</a><details id="restoreBox"><summary>Restore from deployment transaction</summary><label>Transaction hash<input id="hash" placeholder="0x…"></label><button id="restore">Check receipt</button></details></section>
-<div id="console" hidden>
+<div id="console" hidden><div id="gasHint"></div>
 <section id="starter" hidden><h2>Test assets</h2><p>One kit per wallet · 200 TEST-USDT, 100 TEST-BEM and one active small miner NFT. Testnet gas applies.</p><button class="primary" id="kit">Get test assets</button></section>
 <section><div class="row"><h2>Test balances</h2><button id="refresh">Refresh</button></div><div id="state"></div><details><summary>Contracts &amp; transactions</summary><div id="addresses"></div></details></section>
 <section><h2>02 &nbsp; Fixed-term savings</h2><p>Deposit 100 TEST-USDT. Principal and interest unlock together.</p>
@@ -44,4 +46,4 @@
 <p id="recoveryNote">For a separate recovery test, verify that current accepted value is at or below the opening trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./keccak.js"></script><script src="./console.js?v=dynamic3"></script></html>
+<script src="./keccak.js"></script><script src="./console.js?v=entry4"></script></html>
