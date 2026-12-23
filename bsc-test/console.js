@@ -53,7 +53,7 @@ function bind(id,action){
    busy=true;const b=$(id);b.disabled=true;
    try{if(id!=='connect')await guard();await action()}
    catch(e){if(e.walletStage){say(e.message);return}say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
-   finally{busy=false;b.disabled=false;$('deploy').disabled=!netReady||!!ctx}
+   finally{busy=false;b.disabled=id==='borrow'&&!lastValue;$('deploy').disabled=!netReady||!!ctx}
  };
 }
 async function receipt(hash){
@@ -105,7 +105,7 @@ async function send(to,input,step){
  say('Confirmed · ');link($('status'),'tx',hash,'BscScan ↗');
  if(sharedRoot&&to&&!step){
    const log=r.logs.find(x=>x.address.toLowerCase()===to.toLowerCase()&&x.topics.length>=3&&BigInt(x.topics[2])===BigInt(user));
-   const field=input.startsWith('0x36a3cf45')?'loanId':input.startsWith('0xe2bbb158')?'depositId':null;
+   const field=input.startsWith('0xe58f8ef4')?'loanId':input.startsWith('0xe2bbb158')?'depositId':null;
    if(field&&log){$(field).value=BigInt(log.topics[1]).toString();try{localStorage.setItem(key()+sharedRoot+field,$(field).value)}catch{}}
  }
  if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh()}
@@ -135,14 +135,13 @@ async function refresh(){
    $('starter').hidden=!!id;
    if(id&&!$('token').dataset.loaded){$('token').value=id.toString();$('token').dataset.loaded='1'}
  }
- const [pr,out,floor,ltv,line,apr,valid,n,d,bal,reward,quoted]=await Promise.all([
- read(p,'ba5d3078'),read(p,'e50d33e3'),read(l,'40695363'),read(l,'6fb49d73'),read(l,'42cde4e8'),
- read(l,'57ded9c9'),read(l,'b466b76f'),read(l,'06661abd'),read(p,'06661abd'),read(u,'70a08231',user),read(b,'70a08231',user),read(l,'ba44000d')]);
+ const [pr,out,ltv,line,apr,n,d,bal,reward]=await Promise.all([
+ read(p,'ba5d3078'),read(p,'e50d33e3'),read(l,'6fb49d73'),read(l,'42cde4e8'),
+ read(l,'57ded9c9'),read(l,'06661abd'),read(p,'06661abd'),read(u,'70a08231',user),read(b,'70a08231',user)]);
  $('ltv').textContent=fmt(ltv,2)+'%';$('line').textContent=fmt(line,2)+'%';$('apr').textContent=fmt(apr,2)+'%';
- $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Floor '+fmt(floor)+' USDT '+(valid?'':'(update required)')+' · Limit '+fmt(floor*ltv/10000n)+' USDT · Deposits '+d+' · Loans '+n;
+ $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Deposits '+d+' · Loans '+n;
  $('position').textContent='';
- $('feed').textContent=valid?'Test floor valid until '+new Date(Number(quoted+3600n)*1000).toLocaleString()+' · Interest payable in TEST-BEM.':'Test quote expired. New borrowing requires a fresh operator quote. Existing loans can still be repaid.';
- $('borrow').disabled=!valid;
+ await updateValue();
  if($('depositId').value)await showDeposit();
 
 }
@@ -195,7 +194,7 @@ bind('connect',async()=>{
  }
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
- if(digest!=='289bb8f8e74756cc3b85cdf74c63dd54b8d59e3b4b775ffbfcb23df1639110fd')throw Error('Reload for the latest deployment build.');
+ if(digest!=='2a32b08da68fbc9bd0a003733a7543f5875a78718a28c43a52933d620a230636')throw Error('Reload for the latest deployment build.');
  manifest=JSON.parse(new TextDecoder().decode(raw));
  const old=localStorage.getItem(key());
  if(old){$('hash').value=old;say('Checking previous deployment…');await restore(old);say('Deployment restored.');return}
@@ -229,14 +228,53 @@ async function showDeposit(){
 $('depositId').oninput=()=>{endTime=0;clock();$('depositInfo').textContent=''};
 bind('readDeposit',showDeposit);
 bind('redeem',()=>send(ctx.pool,data('db006a75',value('depositId'))));
-bind('quote',()=>send(ctx.lending,data('315f1a41',value('price',6),100000)));
+bind('quote',()=>send(ctx.lending,'0x9fb2fff4'));
 bind('params',async()=>send(ctx.lending,data('c0324c77',value('ratio',2),await read(ctx.lending,'57ded9c9'))));
 bind('mint',()=>send(ctx.miner,data('7638fc6d',user,value('token'),870000,1,1)));
 bind('approve',()=>send(ctx.miner,data('095ea7b3',ctx.lending,value('token'))));
+let lastValue,requestNo=0,delay;
+async function valuation(id){
+ const v=words(await rpc('eth_call',{to:ctx.lending,data:data('ac0a8aa0',id)},'latest'));
+ if(v.length!==13)throw Error('Unsupported valuation contract');
+ return v;
+}
+function clearValue(message){
+ lastValue=null;$('borrow').disabled=true;$('feed').textContent=message;$('metrics').replaceChildren();
+}
+async function updateValue(){
+ const seq=++requestNo;
+ if(!ctx||!/^\d+$/.test($('token').value))return clearValue('Select a test miner to see its valuation.');
+ const id=value('token');
+ try{
+  const v=await valuation(id);
+  if(seq!==requestNo||$('token').value!==String(id))return;
+  const [daily,unit,ref,accepted,limit,trigger,time,fx,liq,risk,rev,usable,terms]=v;
+  const date=t=>new Date(Number(t)*1000).toLocaleString();
+  const metric=(label,val)=>'<div><span>'+label+'</span><b>'+val+'</b></div>';
+  $('metrics').innerHTML=metric('Effective daily output',fmt(daily,8)+' BEM/day')+
+    metric('Unit price · BNB per BEM/day',unit?fmt(unit,18):'—')+
+    metric('Miner reference',usable?fmt(ref,18)+' BNB':'—')+
+    metric('BNB / USDT',fmt(fx))+
+    metric('Liquidity / risk discounts',fmt(liq,2)+'% / '+fmt(risk,2)+'%')+
+    metric('Accepted collateral',usable?fmt(accepted)+' USDT':'—')+
+    metric('Borrow limit',usable?fmt(limit)+' USDT':'—')+
+    metric('Recovery if opened now',usable?fmt(trigger)+' USDT':'—')+
+    metric('Report #'+rev+' · updated',date(time));
+  lastValue=usable?{id,terms}:null;
+  $('borrow').disabled=!usable;
+  $('feed').textContent=usable?'Manual test data · Valid until '+date(time+3600n)+'. Recovery uses the opening valuation.':'Borrowing unavailable. Check eligibility and quote freshness. You can still repay.';
+ }catch(e){if(seq===requestNo)clearValue('Valuation unavailable. Refresh to retry. Repayment remains available.')}
+}
+$('token').oninput=()=>{requestNo++;clearValue('Checking miner…');clearTimeout(delay);delay=setTimeout(updateValue,300)};
+setInterval(()=>{if(ctx&&!busy&&!document.hidden)updateValue()},15000);
 bind('borrow',async()=>{
- const l=ctx.lending;
- const params=await Promise.all(['40695363','57ded9c9','42cde4e8','6ead2699'].map(s=>read(l,s)));
- await send(l,data('36a3cf45',value('token'),value('amount',6),...params));
+ const id=value('token'),shown=lastValue;
+ if(!shown||shown.id!==id)throw Error('Refresh valuation.');
+ const v=await valuation(id);
+ if(!v[11]||v[12]!==shown.terms){await updateValue();throw Error('Valuation changed. Review the updated terms.')}
+ const amount=value('amount',6);
+ if(!amount||amount>v[4])throw Error('Amount exceeds the current limit or is zero.');
+ await send(ctx.lending,data('e58f8ef4',id,amount,shown.terms));
 });
 const loanId=()=>value('loanId');
 async function position(){
@@ -244,8 +282,12 @@ async function position(){
  const p=words(await rpc('eth_call',{to:l,data:data('99fbab88',id)},'latest'));
  if(!p[9]||addr(p[0])!==user)throw Error('No loan for this wallet at that ID.');
  const fee=await read(l,'e7b69e74',id);
- $('position').textContent='NFT #'+p[1]+' · '+['','Active','Repaid','Recovered'][Number(p[9])]+' · Principal '+fmt(p[5])+' USDT · Trigger '+fmt(p[6])+' USDT · Interest '+fmt(fee,8)+' BEM · ';
+ $('position').textContent='NFT #'+p[1]+' · '+['','Active','Repaid','Recovered'][Number(p[9])]+' · Principal '+fmt(p[5])+' USDT · Opening value '+fmt(p[4])+' USDT · Trigger '+fmt(p[6])+' USDT · Interest '+fmt(fee,8)+' BEM · ';
  link($('position'),'address',addr(p[2]),'Vault ↗');
+ if(p[9]===1n)try{
+   const v=await valuation(p[1]);
+   $('position').append(v[11]?' · Current '+fmt(v[3])+' USDT'+(v[3]<=p[6]?' · Recovery threshold reached':''):' · Current valuation unavailable');
+ }catch{}
  return {id,p,fee};
 }
 bind('read',position);
@@ -287,7 +329,7 @@ async function mobilePlan(){
  const response=await fetch('./mobile.json',{cache:'no-store'});
  const raw=await response.arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
- if(digest!=='2afa16415be2da125a127ab9df22f765a38a738024314cd2f23d0cd6e749c2d9')throw Error('Reload mobile build.');
+ if(digest!=='52a465822edc8b42f97ad7d273555b41605a976144c8fb0d0d962ff6fd36fdc7')throw Error('Reload mobile build.');
  const builds=JSON.parse(new TextDecoder().decode(raw));
  const hash=h=>keccak_256(new Uint8Array(h.match(/../g).map(v=>parseInt(v,16))));
  const salt=word(user),steps=[];

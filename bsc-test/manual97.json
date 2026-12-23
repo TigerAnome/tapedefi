@@ -1,0 +1,10 @@
+{
+  "testOnly": true,
+  "chainId": 97,
+  "description": "Synthetic normalized sales in BNB per effective daily BEM. No live trade, bid or listing is asserted.",
+  "simulatedUnitSales": ["7.80","7.95","8.00","8.05","8.20"],
+  "bnbUSDT": "600",
+  "bemUSDT": "0.10",
+  "liquidityBps": 1000,
+  "riskBps": 1000
+}

@@ -87,26 +87,29 @@ contract Lending is TestModule {
     }
     function pause(bool stop) external onlyOwner {paused=stop;emit Pause(stop);}
     // Manual small-miner floor feed for tests only. USDT has six decimals.
-    function quote(uint value,uint price) external onlyOwner {
+    function quote(uint value,uint price) external virtual onlyOwner {
         require(value>0 && value<=1e15 && price>0 && price<=1e15);
         floor=value;bemPrice=price;quotedAt=block.timestamp;
         emit Quote(value,price,quotedAt);
     }
-    function fresh() public view returns(bool){return floor!=0 && block.timestamp<=quotedAt+1 hours;}
-    function limit() public view returns(uint){return floor*ltv/10000;}
+    function fresh() public view virtual returns(bool){return floor!=0 && block.timestamp<=quotedAt+1 hours;}
+    function limit() public view virtual returns(uint){return floor*ltv/10000;}
     function borrow(uint tokenId,uint amount,uint expectedFloor,uint expectedApr,uint expectedLine,uint expectedBEM)
-        external nonReentrant returns(uint id){
+        external virtual nonReentrant returns(uint id){
         require(!paused && fresh(),"paused/stale");
         require(expectedFloor==floor && expectedApr==apr && expectedLine==threshold && expectedBEM==bemPrice,"quote changed");
-        require(amount>0 && amount<=limit(),"LTV");
+        return _open(tokenId,amount,floor);
+    }
+    function _open(uint tokenId,uint amount,uint accepted) internal returns(uint id){
+        require(amount>0 && amount<=accepted*ltv/10000,"LTV");
         require(active[tokenId]==0 && miner.ownerOf(tokenId)==msg.sender && pod.eligible(tokenId),"ineligible");
         require(miner.getApproved(tokenId)==address(this),"approve single NFT");
         id=++count;
         MinerVault vault=MinerVault(address(new BeaconProxy(beacon,abi.encodeCall(MinerVault.initialize,
             (msg.sender,miner,tokenId,pod,bem)))));
-        uint trigger=floor*threshold/10000;
+        uint trigger=accepted*threshold/10000;
         active[tokenId]=id;
-        positions[id]=Loan(msg.sender,tokenId,vault,block.timestamp,floor,amount,trigger,apr,bemPrice,State.Active);
+        positions[id]=Loan(msg.sender,tokenId,vault,block.timestamp,accepted,amount,trigger,apr,bemPrice,State.Active);
         miner.transferFrom(msg.sender,address(vault),tokenId);
         require(miner.ownerOf(tokenId)==address(vault) && pod.eligible(tokenId),"inactive after transfer");
         pool.lend(id,msg.sender,amount,trigger);
@@ -131,10 +134,13 @@ contract Lending is TestModule {
         emit Closed(id,p.status,p.principal,fee,0);
     }
     // The official account pays from its pre-funded reserve, never from another deposit.
-    function recover(uint id) external nonReentrant {
+    function recover(uint id) external virtual nonReentrant {
         Loan storage p=positions[id];
         require(!paused && fresh() && p.status==State.Active && floor<=p.trigger,"not recoverable");
-        uint surplus=floor>p.principal?floor-p.principal:0;
+        _settle(id,p,floor);
+    }
+    function _settle(uint id,Loan storage p,uint current) internal {
+        uint surplus=current>p.principal?current-p.principal:0;
         p.status=State.Recovered;delete active[p.tokenId];
         pool.settle(id,p.user,true,surplus);
         p.vault.release(recovery);

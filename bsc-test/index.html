@@ -2,6 +2,7 @@
 <title>TAPEDEFI · BSC Testnet</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:850px;padding:22px 5% 65px;background:radial-gradient(ellipse at 80% 4%,#0b2d22,transparent 45%),#060b09;color:#eefaf5;font:15px/1.55 Arial,sans-serif;overflow-wrap:anywhere}header,section,article,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #24513f}header b{font-size:21px;letter-spacing:-1px}strong,a,small,em{font-style:normal;color:#58f6b5}a{text-decoration:none}small{font:600 12px monospace;letter-spacing:1px}h1{font-size:clamp(30px,5vw,45px);letter-spacing:-1.4px;line-height:1.12;margin:26px 0 12px}p,label{color:#a9bfb7;margin:6px 0 16px}article,section{align-items:stretch;background:#0c1714;border:1px solid #244438;border-radius:16px;padding:18px;margin-top:16px}article div{flex:1;min-width:100px}article b{display:block;font-size:23px}section>*{width:100%}h2{margin:0;font-size:19px}button,input,select{background:#132b22;border:1px solid #34604e;border-radius:10px;color:#69efb6;font:600 14px Arial;min-height:44px;padding:11px;cursor:pointer;max-width:100%}button:hover{border-color:#58f6b5}button:disabled{opacity:.5;cursor:default}.primary{background:#58f6b5;color:#042619}input,select{background:#060c0a;color:white;width:100%;font-size:16px;margin-top:5px}.row>*{flex:1;min-width:115px}label{font-size:13px;margin:0}#state{font-size:14px}#status{position:sticky;top:8px;z-index:2;background:#192920;color:#ffe2a0;padding:13px;border-radius:12px;margin-top:16px}#status:empty,[hidden]{display:none!important}#addresses a{display:block;font:12px/2 monospace}#preview{white-space:pre-line}#connect{min-width:100px}
+#metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #204137;padding:11px 0;color:#a9bfb7;font-size:14px}#metrics b{color:white;text-align:right;font-variant-numeric:tabular-nums}#metrics>div:nth-child(6) b,#metrics>div:nth-child(7) b{color:#58f6b5}#feed{font-size:13px;margin:0}
 </style>
 <header><b>TAPE<em>DEFI</em></b><small>BSC TESTNET · 97</small><button id="connect">Connect</button></header>
 <h1>Small miner lending</h1><p id="purpose">BSC Testnet only. Use test assets. No real USDT, BEM or NFTs.</p>
@@ -25,11 +26,12 @@
 <select id="term" aria-label="Lock period"><option value="1">1 month · 5.91% APR</option><option value="3">3 months · 6.58% APR</option><option value="6">6 months · 6.75% APR</option><option value="12">12 months · 6.95% APR</option></select>
 <div class="row"><button id="allow">Approve 100 USDT</button><button id="save">Deposit 100 USDT</button></div>
 <div class="row"><label>Deposit ID<input value="1" id="depositId" inputmode="numeric"></label><button id="readDeposit">View deposit</button></div><div id="depositInfo"></div><strong id="countdown"></strong><button id="redeem">Redeem at maturity</button></section>
-<section id="market"><h2>03 &nbsp; Configure mock market</h2><p>Operator only. Floor quotes expire after one hour. Test BEM price is fixed at 0.10 USDT per quote.</p>
-<div class="row"><label>Floor · USDT<input id="price" value="30" inputmode="decimal"></label><button id="quote">Publish test floor</button></div>
+<section id="market"><h2>03 &nbsp; Configure mock market</h2><p>Operator only. Manual reports expire in one hour. Invalidate the report if qualified samples are insufficient.</p>
+<div class="row"><button id="quote">Invalidate market data</button></div>
 <div class="row"><label>LTV · %<input id="ratio" value="70" inputmode="numeric"></label><button id="params">Set LTV &amp; line +10 pp</button></div></section>
-<section><h2>04 &nbsp; Borrow against a miner</h2><p id="feed"></p>
+<section><h2>04 &nbsp; Borrow against a miner</h2>
 <div class="row"><label>Miner ID<input id="token" value="12038" inputmode="numeric"></label><label>USDT amount<input id="amount" value="21" inputmode="decimal"></label></div>
+<div id="metrics"></div><p id="feed"></p><details><summary>How valuation works</summary><p>Effective BEM/day × median of five screened unit prices × BNB/USDT, less liquidity and risk discounts. These samples are simulated. Bids and asks do not guarantee recovery proceeds. The trigger is fixed at opening and does not depend on the amount drawn.</p><a href="./manual97.json">Initial test inputs ↗</a></details>
 <button id="mint">Mint active test miner · 0.0087 BEM/day</button>
 <div class="row"><button id="approve">Approve this NFT</button><button id="borrow">Borrow USDT</button></div></section>
 <section><h2>05 &nbsp; Manage a position</h2><p>To repay, approve the principal and BEM interest, then select Repay. The NFT returns to your wallet.</p>
@@ -38,7 +40,7 @@
 <div class="row"><button id="claim">Claim BEM</button><button id="take">Withdraw received BEM</button></div>
 <div class="row"><button id="principal">Approve principal</button><button id="fee">Approve BEM fee + 1h</button></div>
 <button id="repay">Repay &amp; return NFT</button>
-<p id="recoveryNote">For a separate recovery test, publish a floor at or below the original trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
+<p id="recoveryNote">For a separate recovery test, verify that current accepted value is at or below the opening trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./keccak.js"></script><script src="./console.js?v=live97b"></script></html>
+<script src="./keccak.js"></script><script src="./console.js?v=capacity2"></script></html>
