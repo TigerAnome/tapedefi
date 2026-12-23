@@ -14,7 +14,10 @@ const rpc=new E.BrowserProvider(chain,undefined,{cacheTimeout:-1});rpc.pollingIn
  const tick=async time=>{await chain.request({method:'evm_increaseTime',params:[time]});await chain.request({method:'evm_mine',params:[]})}
  await tick(46)
  for(const i of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,19,15,16,2,17,10]){
- console.log('run',i);await tick(2);await r.run.staticCall(i);await(await r.run(i,{gasLimit:2200000})).wait()}
+ console.log('run',i);await tick(2);
+ if(i===19)await assert.rejects(r.run.staticCall(16))
+ if(i===15)await r.run.staticCall(16)
+ await r.run.staticCall(i);await(await r.run(i,{gasLimit:2200000})).wait()}
  assert.equal(await r.tests(),32767n)
  await tick(730)
  for(const i of [2,3,4,5]){await(await r.redeem(i)).wait();await assert.rejects(r.redeem.staticCall(i))}

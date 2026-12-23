@@ -64,3 +64,5 @@ Open /bsc-test/admin/ without connecting a wallet to inspect the latest state an
 MinutePool uses the same rates and simple interest amounts as 1, 3, 6 and 12 months, but only its operator fixture uses 1, 3, 6 and 12 minute locks. It inherits Pool.redeem. The ordinary test pool is unchanged.
 
 Run npm ci, npm run build and node lab.test.cjs for the local scenario suite. The deployment addresses are in admin/deployment.json. The first run is recorded in admin/evidence.json. The test console never asks for a private key.
+
+Run node verify-lab.cjs with optional RPC97 for a read-only check of the deployment, 24 transactions and 15 on-chain flags. This compares transfer logs, openings, repayment, recovery, accelerated rates and redemption amounts. The first loan used a quote already 3,555 seconds old with a 3,600-second validity window. The drill used a static call at exactly 40.300308 and a mined recovery at 39. Recovery in this implementation charges no BEM interest. Normal repayment does. A static call has no transaction hash.
