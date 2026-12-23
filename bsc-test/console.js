@@ -4,6 +4,20 @@ const rpc=(method,...params)=>wallet.request({method,params});
 const say=s=>$('status').textContent=s;
 const explorer='https://testnet.bscscan.com/';
 let deployPrice,user,manifest,ctx,busy=false,feeCap,netReady=false;
+// Pin the verified chain-97 Sandbox (not the factory or an implementation) at release.
+const sharedRoot='';
+const operator= new URLSearchParams(location.search).get('operator')==='1';
+const adminActions=['deploy','restore','quote','params','mint','recover'];
+$('shared').hidden=operator;
+$('deployBox').hidden=!operator||!!sharedRoot;
+if(operator&&!sharedRoot){
+ $('purpose').textContent='Project deployment only · Use the same dedicated administrator wallet throughout. Test assets only. Do not deploy again for other users.';
+}else{
+ if(!operator)for(const id of ['market','mint','recover','recoveryNote'])$(id).hidden=true;
+ $('connect').disabled=!sharedRoot;
+ if(sharedRoot)$('availability').textContent='Connect to use the shared pool and lending contracts. Use test tokens and a test miner supplied by the operator.';
+ document.querySelectorAll('#console h2').forEach(el=>el.textContent=el.textContent.replace(/^\d+\s+/,''));
+}
 const key=()=> 'tapedefi.test97.v1.'+user;
 function word(x){
  const n=BigInt(x);
@@ -35,7 +49,7 @@ async function guard(){
 }
 function bind(id,action){
  $(id).onclick=async()=>{
-   if(busy)return;
+   if(busy||(sharedRoot&&['deploy','restore'].includes(id))||(!operator&&adminActions.includes(id)))return;
    busy=true;const b=$(id);b.disabled=true;
    try{if(id!=='connect')await guard();await action()}
    catch(e){if(e.walletStage){say(e.message);return}say((e.code===4001?'Cancelled. ': 'Check wallet and test network. ')+String(e.shortMessage||e.message||e).slice(0,220))}
@@ -61,6 +75,7 @@ async function deploymentQuote(gas){
  return {price,enough:balance>=limit*price};
 }
 async function send(to,input,step){
+ if(!operator&&(!ctx||!to||step||![ctx.usdt,ctx.bem,ctx.pool,ctx.miner,ctx.lending].includes(to)))throw Error('Shared contracts required.');
  const tx={from:user,data:input,value:'0x0',chainId:'0x61'};
  if(to)tx.to=to;
  await guard();
@@ -99,8 +114,11 @@ async function restore(hash){
  const log=r.logs.find(l=>l.address.toLowerCase()===r.contractAddress.toLowerCase()&&l.topics[0]===manifest.topic);
  if(!log)throw Error('Deployment event missing');
  const [pool,lending,miner,usdt,bem,beacon]=words(log.data).map(addr);
- ctx={pool,lending,miner,usdt,bem,beacon};
+ const verified=await resolveRoot(r.contractAddress);
+ for(const [k,a] of Object.entries({pool,lending,miner,usdt,bem,beacon}))if(verified[k]!==a)throw Error('Root mismatch.');
+ ctx=verified;
  $('addresses').replaceChildren();link($('addresses'),'tx',hash,'Deployment ↗');
+ link($('addresses'),'address',r.contractAddress,'root · '+r.contractAddress);
  for(const [k,a] of Object.entries(ctx))link($('addresses'),'address',a,k+' · '+a);
  $('deployBox').hidden=true;$('console').hidden=false;
  await refresh();
@@ -148,6 +166,17 @@ bind('connect',async()=>{
  $('help').open=false;say('BSC Testnet connected. Checking gas…');
  await guard();$('connect').textContent=user.slice(0,6)+'…'+user.slice(-4);
  wallet.on?.('accountsChanged',()=>location.reload());wallet.on?.('chainChanged',()=>location.reload());
+ if(sharedRoot||!operator){
+   if(!sharedRoot)throw Error('Shared pool not yet published.');
+   const addresses=await resolveRoot(sharedRoot);
+   await guard();
+   ctx=addresses;
+   $('addresses').replaceChildren();
+   for(const [k,a] of Object.entries({root:sharedRoot,...ctx}))link($('addresses'),'address',a,k+' · '+a);
+   await refresh();
+   $('console').hidden=false;say('Connected to the shared test pool.');
+   return;
+ }
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
  if(digest!=='289bb8f8e74756cc3b85cdf74c63dd54b8d59e3b4b775ffbfcb23df1639110fd')throw Error('Reload for the latest deployment build.');
@@ -198,7 +227,7 @@ bind('fee',async()=>{
 bind('repay',()=>send(ctx.lending,data('d8aed145',loanId(),feeCap||0n)));
 bind('recover',()=>send(ctx.lending,data('0ca35682',loanId())));
 
-const mobile=new URLSearchParams(location.search).get('mobile')==='1';
+const mobile=operator&&new URLSearchParams(location.search).get('mobile')==='1';
 const factory='0x4e59b44847b379578588920ca78fbf26c0b4956c';
 const factoryCode='0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe03601600081602082378035828234f58015156039578182fd5b8082525050506014600cf3';
 const titles=['Pool implementation','Lending implementation','Initialize test assets and proxies'];
@@ -206,7 +235,7 @@ let stage;
 if(mobile){
  $('intro').textContent='Three wallet confirmations, one per step. BSC Testnet only. Each request sends 0 tBNB plus gas to the CREATE2 deployer. Your connected address controls upgrades. Reconnect with the same wallet to resume.';
  link($('intro'),'address',factory,' '+factory+' ↗');
- $('mode').href='?mobile=0';$('mode').textContent='Use single transaction ↗';
+ $('mode').href='?operator=1&mobile=0';$('mode').textContent='Use single transaction ↗';
  $('restoreBox').hidden=true;$('deploy').textContent='Connect first';
 }
 const hasCode=async a=>!/^0x0*$/i.test(await rpc('eth_getCode',a,'latest'));
@@ -251,11 +280,7 @@ async function nextStep(){
    return;
  }
  const root=plan[2].address;
- const addresses={};
- for(const [k,fn] of Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}))
-   addresses[k]=addr(await read(root,fn));
- for(const a of [addresses.pool,addresses.lending,addresses.beacon])
-   if(addr(await read(a,'8da5cb5b'))!==user)throw Error('Admin mismatch. Stopped.');
+ const addresses=await resolveRoot(root);
  await guard();
  ctx=addresses;$('addresses').replaceChildren();
  for(const [k,a] of Object.entries({root,...ctx}))link($('addresses'),'address',a,k+' · '+a);
@@ -273,4 +298,18 @@ async function mobileDeploy(){
    }
  }catch(e){netReady=!localStorage.getItem(step.pending);throw e}
  await nextStep();
+}
+
+async function resolveRoot(root){
+ if(!/^0x[0-9a-f]{40}$/i.test(root)||!await hasCode(root))throw Error('Missing test deployment.');
+ const addresses={};
+ for(const [k,fn] of Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}))
+   addresses[k]=addr(await read(root,fn));
+ for(const a of Object.values(addresses))if(!await hasCode(a))throw Error('Missing contract code.');
+ const owner=addr(await read(addresses.pool,'8da5cb5b'));
+ if(operator&&owner!==user)throw Error('Wrong project wallet.');
+ if(addr(await read(addresses.lending,'16f0115b'))!==addresses.pool)throw Error('Pool mismatch.');
+ for(const a of [addresses.pool,addresses.lending,addresses.beacon])
+   if(addr(await read(a,'8da5cb5b'))!==owner)throw Error('Admin mismatch. Stopped.');
+ return addresses;
 }
