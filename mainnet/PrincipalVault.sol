@@ -68,8 +68,14 @@ contract PrincipalVault is Ownable2StepUpgradeable,UUPSUpgradeable,ReentrancyGua
         require(!paused && amount>0 && ISafeThreshold(coldSafe).getThreshold()>=2);
         uint256 cold=amount*7/10;
         book[msg.sender]+=amount;hot+=amount-cold;coldDue+=cold;
-        _pull(msg.sender,amount);
-        if(cold>0)token.safeTransfer(coldSafe,cold);
+        // Both transfers debit the depositor directly under one exact vault allowance.
+        require(user!=coldSafe && user!=address(this));
+        if(cold>0){
+            uint256 beforeSafe=token.balanceOf(coldSafe);
+            token.safeTransferFrom(user,coldSafe,cold);
+            require(token.balanceOf(coldSafe)==beforeSafe+cold,"treasury receipt");
+        }
+        _pull(user,amount-cold);
         emit Split(msg.sender,user,amount,cold,amount-cold);
     }
     function release(address user,uint256 amount) external onlyPool nonReentrant {
@@ -104,7 +110,6 @@ contract PrincipalVault is Ownable2StepUpgradeable,UUPSUpgradeable,ReentrancyGua
 }
 
 contract RoutedFlexible is FlexibleSavings {
-    using SafeERC20 for IERC20;
     PrincipalVault public vault;
     event Bound(address indexed vault);
     function bind(PrincipalVault target) external onlyOwner {
@@ -114,17 +119,12 @@ contract RoutedFlexible is FlexibleSavings {
     }
     function _receivePrincipal(uint256 amount) internal override {
         require(address(vault)!=address(0));
-        uint256 beforeCash=asset().balanceOf(address(this));
-        asset().safeTransferFrom(msg.sender,address(this),amount);
-        asset().forceApprove(address(vault),amount);
         vault.split(msg.sender,amount);
-        require(asset().balanceOf(address(this))==beforeCash);
     }
     function _returnPrincipal(uint256 amount) internal override {vault.release(msg.sender,amount);}
 }
 
 contract RoutedFixed is FixedSavings {
-    using SafeERC20 for IERC20;
     PrincipalVault public vault;
     event Bound(address indexed vault);
     function bind(PrincipalVault target) external onlyOwner {
@@ -134,11 +134,7 @@ contract RoutedFixed is FixedSavings {
     }
     function _receivePrincipal(uint256 amount) internal override {
         require(address(vault)!=address(0));
-        uint256 beforeCash=asset().balanceOf(address(this));
-        asset().safeTransferFrom(msg.sender,address(this),amount);
-        asset().forceApprove(address(vault),amount);
         vault.split(msg.sender,amount);
-        require(asset().balanceOf(address(this))==beforeCash);
     }
     function _returnPrincipal(uint256 amount) internal override {vault.release(msg.sender,amount);}
 }

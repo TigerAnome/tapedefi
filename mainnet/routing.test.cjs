@@ -60,7 +60,6 @@ const coin='0x55d398326f99059fF775485246999027B3197955',unit=10n**18n
  for(const pool of [flex,term]){
   await cmd(pool,'bind',vault.target)
   await cmd(token,'approve',pool.target,10n*unit)
-  await wait(token.connect(a).approve(pool.target,100n*unit))
  }
  await cmd(flex,'start',100n*unit,365*86400)
  await cmd(term,'fund',7n*unit)
@@ -70,8 +69,24 @@ const coin='0x55d398326f99059fF775485246999027B3197955',unit=10n**18n
  await assert.rejects(vault.connect(b).setCreditLine.staticCall(engine.target,unit))
  await cmd(vault,'setCreditLine',engine.target,20n*unit)
  await cmd(vault,'setPaused',false)
- await wait(flex.connect(a).deposit(100n*unit,end,gas))
- await wait(term.connect(a).deposit(100n*unit,1,591,gas))
+ // Give enough allowance for the cold leg only. The second leg must unwind the first.
+ await wait(token.connect(a).approve(vault.target,70n*unit))
+ await assert.rejects(vault.connect(b).split.staticCall(a.address,unit))
+ await assert.rejects(wait(flex.connect(a).deposit(100n*unit,end,gas)))
+ assert.equal(await token.balanceOf(a.address),200n*unit)
+ assert.equal(await token.balanceOf(safe.target),0n)
+ assert.equal(await vault.coldDue(),0n)
+ await check()
+ for(const [pool,params] of [[flex,[end]],[term,[1,591]]]){
+  await wait(token.connect(a).approve(vault.target,100n*unit))
+  const receipt=await wait(pool.connect(a).deposit(100n*unit,...params,gas))
+  const transfers=receipt.logs.filter(l=>l.address.toLowerCase()===coin.toLowerCase())
+   .map(l=>token.interface.parseLog(l)).filter(e=>e.name==='Transfer')
+   .map(e=>[e.args.from,e.args.to,e.args.value])
+  assert.deepEqual(transfers,[[a.address,safe.target,70n*unit],[a.address,vault.target,30n*unit]])
+  assert.equal(await token.allowance(a.address,vault.target),0n)
+  await check()
+ }
  await check()
  assert.equal(await token.balanceOf(safe.target),140n*unit)
  assert.equal(await vault.hot(),60n*unit)
@@ -104,5 +119,5 @@ const coin='0x55d398326f99059fF775485246999027B3197955',unit=10n**18n
  assert.equal(await vault.coldDue(),0n)
  assert.equal(await vault.outstanding(),0n)
  assert.equal(await token.balanceOf(a.address),210n*unit-await flex.reserve()-await term.available())
- console.log('PASS split 140/60, loan cap, empty hot pool, claims, refill, full exits and reconciliation')
+ console.log('PASS direct transfers for both products, atomic rollback, split 140/60, loan cap, empty hot pool, claims, refill, full exits and reconciliation')
 })().catch(e=>{console.error(e.stack.slice(0,550));process.exitCode=1}).finally(()=>chain.disconnect())
