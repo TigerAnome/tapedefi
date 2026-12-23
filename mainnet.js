@@ -60,24 +60,35 @@ function loadWallet(id){
     if(network!==id){selected='';field.value=''}
     network=id;remember('network',String(id));loadWallet(account);
   }
+  const injected=()=>({bitget:window.bitkeep?.ethereum||window.bitget?.ethereum,okx:window.okxwallet,injected:window.ethereum});
+  let reconnect=saved('reconnect');
+  function restore(){
+    if(!reconnect||busy||connected())return;
+    const p=injected()[reconnect];
+    if(p?.request){listen(p);sync(p)}
+  }
+  function forget(){
+    ++epoch;reconnect='';remember('reconnect','');closeMenus();$('toast').hidden=true;loadWallet('')
+  }
   function listen(p){
     if(provider===p)return;
     provider=p;
+    p.on?.('connect',()=>sync(p));
     p.on?.('accountsChanged',()=>sync(p));
     p.on?.('chainChanged',()=>sync(p));
-    p.on?.('disconnect',()=>{if(provider===p&&connected())loadWallet('')});
+    p.on?.('disconnect',()=>{if(provider===p){++epoch;loadWallet('')}});
   }
   let epoch=0;
   async function sync(p){
-    if(busy||!connected()||provider!==p)return;
+    if(busy||(!connected()&&!reconnect)||provider!==p)return;
     const version=++epoch;
     try{
       const [ids,chain]=await Promise.all([p.request({method:'eth_accounts'}),p.request({method:'eth_chainId'})]);
-      if(busy||!connected()||version!==epoch)return;
+      if(busy||(!connected()&&!reconnect)||version!==epoch)return;
       const id=Number(chain);
       if(valid(ids[0])&&networks[id]){if(id!==network||wallet!==ids[0].toLowerCase())useNetwork(id,ids[0].toLowerCase())}
-      else{loadWallet('');notify(tr(networks[id]?'錢包未連接':'不支持此網絡'))}
-    }catch{if(version===epoch&&!busy){loadWallet('');notify(tr('錢包未連接'))}}
+      else if(connected()){loadWallet('');notify(tr(networks[id]?'錢包未連接':'不支持此網絡'))}
+    }catch{if(version===epoch&&!busy&&connected()){loadWallet('');notify(tr('錢包未連接'))}}
   }
   async function switchTo(p,id){
     const chain=networks[id];
@@ -102,7 +113,12 @@ function loadWallet(id){
       if(Number(await p.request({method:'eth_chainId'}))!==id)await switchTo(p,id);
       const [ids,c]=await Promise.all([p.request({method:'eth_accounts'}),p.request({method:'eth_chainId'})]);
       if(!valid(ids[0])||Number(c)!==id)throw Error('mismatch');
-      listen(p);if(!switching)location.hash="account";useNetwork(id,ids[0].toLowerCase());notify(tr('已連接錢包')+' · '+networks[id].chainName);
+      listen(p);
+      if(!switching){
+        reconnect=Object.keys(injected()).find(k=>injected()[k]===p)||'';
+        remember('reconnect',reconnect);location.hash='account'
+      }
+      useNetwork(id,ids[0].toLowerCase());notify(tr('已連接錢包')+' · '+networks[id].chainName);
     }catch{
       notify(tr(switching?'網絡未切換':'錢包未連接'));
     }finally{
@@ -111,7 +127,7 @@ function loadWallet(id){
     }
   }
 
-  $('walletBtn').onclick=()=>{if(connected()){++epoch;closeMenus();$('toast').hidden=true;loadWallet('')}else requestWallet(network)};
+  $('walletBtn').onclick=()=>{if(connected()){forget()}else requestWallet(network)};
   for(const id of Object.keys(networks).map(Number))$('net'+id).onclick=()=>{
     closeMenus();if(network===id)return;
     if(connected())requestWallet(id);
@@ -302,3 +318,9 @@ applyLanguage();nav();loadWallet('')
 addEventListener('hashchange',nav)
 setInterval(()=>{if(!document.hidden&&!loading&&(!field.value||selected))refreshLive()},45000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLive()})
+
+addEventListener('storage',e=>{if(e.key==='tapedefi.reconnect'&&!e.newValue)forget()})
+addEventListener('ethereum#initialized',restore)
+addEventListener('pageshow',restore)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})
+for(const ms of [0,350,1200,3500])setTimeout(restore,ms)

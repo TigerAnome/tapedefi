@@ -20,8 +20,8 @@ const t={
 const val=k=>t[k].split('|')[lang],rates=[300,591,658,675,695],months=[0,1,3,6,12]
 let term=0,previous=1,expanded=false
 const input=$('saveInput')
-function amount(){
- const raw=input.value.trim().replace(',','.')
+function amount(el=input){
+ const raw=el.value.trim().replace(',','.')
  if(!/^\d{1,15}(\.\d{0,18})?$/.test(raw))return 0n
  const [a,b='']=raw.split('.')
  return BigInt(a+b.padEnd(18,'0'))
@@ -86,6 +86,12 @@ Object.assign(t,{
  connect:'連接錢包|Connect|接続|연결|Kết nối|เชื่อมต่อ|Sambung|Hubungkan|Подключить',
  approve:'授權本次金額|Approve exact amount|指定額を承認|금액 승인|Duyệt số tiền|อนุมัติยอด|Luluskan jumlah|Setujui jumlah|Одобрить сумму',
  deposit:'確認儲蓄|Confirm deposit|入金確認|입금 확인|Xác nhận gửi|ยืนยันฝาก|Sahkan deposit|Konfirmasi|Внести',
+ both:'本息一起提|Withdraw principal + interest|元利引出|원리금 출금|Rút gốc và lãi|ถอนต้นและดอกเบี้ย|Modal dan faedah|Pokok dan bunga|Вклад и проценты',
+ availableNow:'當前可提本金|Available principal|引出可能元本|출금 가능 원금|Gốc có thể rút|เงินต้นที่ถอนได้|Modal tersedia|Pokok tersedia|Доступно к выводу',
+ refill:'待金庫回補|Awaiting vault refill|補充待ち|보충 대기|Chờ bổ sung|รอเติมเงิน|Menunggu dana|Menunggu dana|Ожидает пополнения',
+ twoTx:'兩筆交易 · 先提所填本金，再領全部利息|2 transactions · Entered principal, then all interest|2件 · 指定元本 → 全利息|2건 · 입력한 원금 → 전체 이자|2 giao dịch · Gốc đã nhập → toàn bộ lãi|2 ธุรกรรม · เงินต้นที่ระบุ → ดอกเบี้ยทั้งหมด|2 transaksi · Modal dipilih → semua faedah|2 transaksi · Pokok dipilih → semua bunga|2 транзакции · Указанная сумма → все проценты',
+ partial:'本金已取回，利息請另行領取|Principal withdrawn. Claim interest separately.|元本引出済み。利息は別途受取|원금 출금 완료. 이자는 별도 수령|Đã rút gốc. Nhận lãi riêng|ถอนต้นแล้ว รับดอกเบี้ยแยก|Modal dikeluarkan. Tuntut faedah berasingan|Pokok ditarik. Klaim bunga terpisah|Вклад выведен. Получите проценты отдельно',
+ waitingTx:'請查核交易狀態，勿重複送出|Check transaction before retrying|再試行前に取引を確認|거래 확인 후 재시도|Kiểm tra giao dịch trước khi thử lại|ตรวจสอบก่อนลองอีกครั้ง|Semak transaksi dahulu|Periksa transaksi dahulu|Проверьте транзакцию перед повтором',
  withdraw:'取回本金|Withdraw principal|元本引出|원금 출금|Rút gốc|ถอนเงินต้น|Keluarkan modal|Tarik pokok|Вывести вклад',
  collect:'領取利息|Claim interest|利息受取|이자 수령|Nhận lãi|รับดอกเบี้ย|Tuntut faedah|Ambil bunga|Получить проценты',
  fail:'未完成，請核對錢包|Not completed · Check wallet|ウォレットを確認|지갑 확인|Kiểm tra ví|ตรวจสอบกระเป๋า|Semak dompet|Periksa dompet|Проверьте кошелёк',
@@ -137,7 +143,7 @@ async function read(url,who){
 }
 async function refresh(reset=false){
  const id=++seq,who=wallet
- if(reset){snap=null;bad=false;$('pilotMsg').textContent='';paint()}
+ if(reset){context++;draft=null;notice='';snap=null;bad=false;$('pilotMsg').textContent='';paint()}
  if(network!==56)return
  for(const url of ['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org']){
   try{
@@ -162,11 +168,15 @@ function can(s,n){
  const cost=n*BigInt(rates[term])*BigInt(months[term])/120000n
  return !b.paused&&n<=b.left&&b.reserve>0n&&(term?cost>0n&&cost<=b.reserve:s.now<s.end)
 }
+let draft=null,notice='',context=0
 function paint(){
+ const old=$('principal56'),focused=old&&old===document.activeElement
+ const cursor=focused?old.selectionStart:0
  const s=snap,b=s&&(term?s.t:s.f),n=amount(),ready=!bad&&!sending&&s&&s.who===wallet&&!s.stage.startsWith('pending')&&s.stage!=='bind'
  const act=(k,off=false,id='')=>'<button type="button" class="sa56" data-do="'+k+'" data-id="'+id+'" '+(sending||off?'disabled':'')+'>'+val(k)+'</button>'
  const tag=(i,name)=>'<span>'+glyph56(i)+name+'</span>'
  const moneyIf=x=>s&&wallet?money(x):'—'
+ const max=s&&s.flex<s.liquid?s.flex:s?.liquid
  const fixed=s?.positions.reduce((v,r)=>v+r.n,0n),due=s?.positions.reduce((v,r)=>v+r.due,0n)
  $('saveRules').querySelector('summary').textContent=val('rules')
  $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
@@ -176,14 +186,33 @@ function paint(){
  (!term&&s.end?row56(val('cutoff'),new Date(Number(s.end)*1000).toLocaleString()):'')+
  (wallet?row56(glyph56('wallet')+' '+short(s.who),money(s.balance)):'')+'<small>'+new Date(Number(s.now)*1000).toLocaleString()+'</small>':'')+
  '<div class="refs56">'+link(F,val('flex'))+link(T,val('fixed'))+link(V,'Vault')+'</div>'+
+ (wallet&&s&&!s.stage&&n?'<small>'+exact(n)+' USDT · '+(s.allow<n?'Vault '+link(V,short(V)):term?months[term]+' '+val('month'):val('flex'))+'</small>':'')+
  (!wallet?act('connect'):s&&!s.stage&&!b.paused?act(s.allow>=n?'deposit':'approve',!can(s,n)):'')
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+status(s)+'</small></div>'+
  '<div class="metrics56">'+metric56('unlock',val('flex'),moneyIf(s?.flex))+metric56('calendar',val('fixed'),moneyIf(fixed))+'</div>'+
  row56(tag('wallet',val('principal')),moneyIf(s&&s.flex+fixed))+row56(tag('earn',val('earned')),moneyIf(s&&s.earned+due))+
- (s&&wallet?((s.flex||s.earned)?'<div class="position56">'+val('flex')+row56(val('earned'),money(s.earned))+act('collect',!ready||!s.earned)+act('withdraw',!ready||!s.flex||!s.liquid)+'</div>':'')+
- s.positions.map(r=>'<div class="position56">'+row56(val('fixed')+' #'+r.id,money(r.n))+row56(val('earned'),money(r.due))+row56(val('unlock'),'<span data-end="'+r.end+'"></span>')+act('collect',!ready||!r.due,r.id)+act('withdraw',!ready||s.now<r.end||s.liquid<r.n,r.id)+'</div>').join(''):'')+
+ (s&&wallet?((s.flex||s.earned)?'<div class="position56">'+val('flex')+row56(val('earned'),money(s.earned)) +
+ (s.flex?row56(val('availableNow'),money(max,18))+(max<s.flex?row56(val('refill'),money(s.flex-max,18)):'')+
+ (max?'<label class="amount56">'+val('withdraw')+'<input inputmode="decimal" id="principal56" autocomplete="off" '+(sending?'disabled':'')+'> USDT</label>':''):'')+
+ act('collect',!ready||!s.earned)+act('withdraw',!ready||!max)+act('both',!ready||!max||!s.earned)+
+ '<small class="steps56">'+val('twoTx')+'</small>'+'</div>':'')+
+ s.positions.map(r=>'<div class="position56">'+row56(val('fixed')+' #'+r.id,money(r.n))+row56(val('earned'),money(r.due))+row56(val('unlock'),'<span data-end="'+r.end+'"></span>')+act('collect',!ready||!r.due,r.id)+act(r.due?'both':'withdraw',!ready||s.now<r.end||s.liquid<r.n,r.id)+'</div>').join(''):'')+
  '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div><div id="positionMsg" role="status"></div>'+
  '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
+ $('positionMsg').innerHTML=notice
+ const el=$('principal56')
+ if(el){
+  el.value=draft??(max<s.flex?'':exact(max))
+  el.placeholder='0.00'
+  el.oninput=()=>{draft=el.value;validate()}
+  function validate(){
+   const x=amount(el)
+   el.setAttribute('aria-invalid',String(!!el.value&&(!x||x>max)))
+   for(const k of ['withdraw','both'])$('mySavings').querySelector('[data-id=""][data-do="'+k+'"]').disabled=!ready||!x||x>max||(k==='both'&&!s.earned)
+  }
+  validate()
+  if(focused&&!sending){el.focus({preventScroll:true});el.setSelectionRange(cursor,cursor)}
+ }
  tick()
 }
 function tick(){
@@ -201,11 +230,37 @@ async function action(e){
  if(k==='connect')return $('walletBtn').click()
  if(k==='retry')return refresh()
  const user=wallet,p=provider,n=amount(),choice=term,account=btn.closest('#mySavings'),msg=()=>$(account?'positionMsg':'pilotMsg')
+ const version=context,x0=$('principal56')?amount($('principal56')):0n
  const check=async()=>{
   const [addr,chain]=await Promise.all(['eth_accounts','eth_chainId'].map(method=>p.request({method})))
-  if(provider!==p||wallet!==user||addr[0]?.toLowerCase()!==user||+chain!==56||network!==56||term!==choice||amount()!==n)throw Error()
+  if(provider!==p||wallet!==user||addr[0]?.toLowerCase()!==user||+chain!==56||network!==56||context!==version||(!account&&(term!==choice||amount()!==n)))throw Error()
  }
- let hash=''
+ let hash='',paid=false,step='',outcome='ok'
+ const receipts=[]
+ notice=''
+ async function send(to,cal,title){
+  step=title
+  const tx={from:user,to,data:cal,value:'0x0'}
+  await check()
+  await p.request({method:'eth_call',params:[tx,'latest']})
+  await check()
+  msg().textContent=step+' …'
+  const h=await p.request({method:'eth_sendTransaction',params:[{...tx,chainId:'0x38'}]})
+  if(!/^0x[a-f0-9]{64}$/i.test(h))throw Error()
+  hash=h;receipts.push(h)
+  for(let i=0;i<40;i++){
+   if(context!==version)throw Error()
+   msg().textContent=step+' … '+short(hash)
+   await new Promise(r=>setTimeout(r,2000))
+   const r=await p.request({method:'eth_getTransactionReceipt',params:[hash]})
+   if(!r)continue
+   if(r.from?.toLowerCase()!==user||r.to?.toLowerCase()!==to.toLowerCase()||r.transactionHash?.toLowerCase()!==hash.toLowerCase())throw Error()
+   hash=''
+   if(+r.status!==1)throw Error()
+   return
+  }
+  throw Error()
+ }
  sending=true;paint();msg().textContent='…'
  try{
   const s=await refresh()
@@ -225,40 +280,30 @@ async function action(e){
     const due=r?r.due:s.earned
     if(!due)throw Error()
     cal=r?data('379607f5',r.id):data('4e71d92d');label='≈ '+exact(due)+' USDT'
-   }else if(k==='withdraw'){
-    let x=r?r.n:s.flex<s.liquid?s.flex:s.liquid
-    if(!r){
-     const v=prompt(val('withdraw')+' · USDT',exact(x))
-     if(!v)return
-     if(!/^\d{1,15}(\.\d{1,18})?$/.test(v))throw Error()
-     const [i,f='']=v.split('.');x=BigInt(i+f.padEnd(18,'0'))
-    }
-    if(!x||x>s.liquid||(r?s.now<r.end:x>s.flex))throw Error()
-    cal=r?data('db006a75',r.id):data('2e1a7d4d',x);label=exact(x)+' USDT'
+   }else if(k==='withdraw'||k==='both'){
+    const x=r?r.n:x0
+    if(!x||x>s.liquid||(r?s.now<r.end:x>s.flex)||(!r&&k==='both'&&!s.earned))throw Error()
+    cal=r?data('db006a75',r.id):data('2e1a7d4d',x)
+    label=exact(x)+' USDT'
    }else throw Error()
-   label+=' · '+(r?val('fixed')+' #'+id:val('flex'))
   }
-  if(!confirm('BSC · '+val(k)+'\n'+label+'\n'+to))return
-  const tx={from:user,to,data:cal,value:'0x0'}
-  await check()
-  await p.request({method:'eth_call',params:[tx,'latest']})
-  await check()
-  hash=await p.request({method:'eth_sendTransaction',params:[{...tx,chainId:'0x38'}]})
-  if(!/^0x[a-f0-9]{64}$/i.test(hash))throw Error()
-  for(let i=0;i<40;i++){
-   msg().textContent='… '+short(hash)
-   await new Promise(r=>setTimeout(r,2000))
-   const r=await p.request({method:'eth_getTransactionReceipt',params:[hash]})
-   if(!r)continue
-   if(+r.status!==1)throw Error()
-   await refresh();break
+  const pair=k==='both'&&!id
+  await send(to,cal,(pair?'1/2 '+val('withdraw'):val(k))+' · '+label)
+  if(!id&&(pair||k==='withdraw')&&context===version)draft=null
+  if(pair){
+   paid=true
+   await send(F,data('4e71d92d'),'2/2 '+val('collect'))
   }
- }catch{hash='error'}
+ }catch{outcome=hash?'waitingTx':paid?'partial':'fail'}
  finally{
-  sending=false;paint()
-  if(hash==='error')msg().textContent=val('fail')
-  else if(hash)msg().innerHTML='<a target="_blank" rel="noopener" href="'+explorer+'tx/'+hash+'">'+short(hash)+' ↗</a>'
-  else msg().textContent=''
+  if(receipts.length)await refresh()
+  sending=false
+  if(context===version){
+   const result=val(outcome)+' '+receipts.map(h=>'<a target="_blank" rel="noopener" href="'+explorer+'tx/'+h+'">'+short(h)+' ↗</a>').join(' ')
+   if(account)notice=result
+   else msg().innerHTML=result
+  }
+  paint()
  }
 }
 for(const id of ['pilot','mySavings'])$(id).addEventListener('click',action)
