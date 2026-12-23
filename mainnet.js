@@ -44,9 +44,9 @@ function loadWallet(id){
     $('chainBtn').title=n.chainName;
     $('chainBtn').setAttribute('aria-label',tr('切換網絡')+' · '+n.chainName);
     for(const id of Object.keys(networks).map(Number))$('net'+id).setAttribute('aria-pressed',String(network===id));
-    $('walletBtn').innerHTML=on?tr('斷開連接'):'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg>'+tr('連接');
+    $('walletBtn').innerHTML=on?wallet.slice(-4):'<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-wallet"/></svg>'+tr('連接');
     $('walletBtn').setAttribute('aria-label',on?tr('斷開連接')+' '+wallet:tr('連接錢包'));
-    $('walletBtn').title=on?wallet:tr('連接錢包');
+    $('walletBtn').title=on?tr('斷開連接')+' · '+wallet:tr('連接錢包');
     show('demoLabel','· '+n.chainName);
     show('netHint',on?tr('已連接錢包'):'BSC / X Layer / Base');
 
