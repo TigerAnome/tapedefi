@@ -13,3 +13,4 @@ for(const name of ['Pool','Lending','MinerVault','TestCoin','SmallMiner','Sandbo
 fs.writeFileSync('abi.json',JSON.stringify(abi));
 fs.writeFileSync('deployment.json',JSON.stringify({data,topic:id('Ready(address,address,address,address,address,address)')}));
 module.exports=contracts;
+fs.writeFileSync('mobile.json',JSON.stringify(['Pool','Lending','MobileSandbox'].map(name=>'0x'+contracts[name].evm.bytecode.object)));

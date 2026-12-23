@@ -60,13 +60,13 @@ async function deploymentQuote(gas){
  $('preview').textContent='Balance '+fmt(balance,18)+' tBNB\nEstimate '+gas+' gas · '+fmt(price,9)+' gwei'+(price!==reported?' (testnet fallback)':'')+'\nEstimated fee '+fmt(gas*price,18)+' tBNB · Limit '+fmt(limit*price,18)+' tBNB';
  return {price,enough:balance>=limit*price};
 }
-async function send(to,input){
+async function send(to,input,step){
  const tx={from:user,data:input,value:'0x0',chainId:'0x61'};
  if(to)tx.to=to;
  await guard();
  const gas=BigInt(await rpc('eth_estimateGas',tx));
  tx.gas=hex(gas*12n/10n);
- if(!to){
+ if(!to||step){
    const {price,enough}=await deploymentQuote(gas);
    if(!enough)throw Error('Insufficient test gas.');
    if(price!==deployPrice){deployPrice=price;throw Error('Gas price changed. Review the updated estimate before deploying.')}
@@ -83,11 +83,12 @@ async function send(to,input){
    const err=Error('Wallet returned no transaction hash'+(Number.isFinite(code)?' ('+code+')':'')+'. '+detail+' · Check wallet activity before retrying. If the wallet check fails again, try a desktop wallet on chain 97.');
    err.walletStage=true;throw err;
  }
+ if(step)localStorage.setItem(step.pending,hash);
  if(!to){$('hash').value=hash;try{localStorage.setItem(key(),hash)}catch{}}
  say('Waiting for confirmation · ');link($('status'),'tx',hash,'BscScan ↗');
  const r=await receipt(hash);
  say('Confirmed · ');link($('status'),'tx',hash,'BscScan ↗');
- if(to){link($('addresses'),'tx',hash,hash);await refresh()}
+ if(to&&!step){link($('addresses'),'tx',hash,hash);await refresh()}
  return r;
 }
 async function restore(hash){
@@ -153,13 +154,14 @@ bind('connect',async()=>{
  manifest=JSON.parse(new TextDecoder().decode(raw));
  const old=localStorage.getItem(key());
  if(old){$('hash').value=old;say('Checking previous deployment…');await restore(old);say('Deployment restored.');return}
+ if(mobile)return nextStep();
  const gas=BigInt(await rpc('eth_estimateGas',{from:user,data:manifest.data}));
  const quote=await deploymentQuote(gas);
  deployPrice=quote.price;
  netReady=quote.enough;
  say(netReady?'Ready · BSC Testnet only':'Insufficient test gas. Fund this wallet with tBNB, then reconnect.');
 });
-bind('deploy',async()=>{if(netReady&&!ctx){netReady=false;try{const r=await send(null,manifest.data);await restore(r.transactionHash)}catch(e){netReady=!$('hash').value;throw e}}});
+bind('deploy',async()=>{if(netReady&&!ctx){if(mobile)return mobileDeploy();netReady=false;try{const r=await send(null,manifest.data);await restore(r.transactionHash)}catch(e){netReady=!$('hash').value;throw e}}});
 bind('restore',async()=>{await restore($('hash').value.trim());say('Deployment restored.')});
 bind('refresh',refresh);
 bind('allow',()=>send(ctx.usdt,data('095ea7b3',ctx.pool,100000000)));
@@ -195,3 +197,80 @@ bind('fee',async()=>{
 });
 bind('repay',()=>send(ctx.lending,data('d8aed145',loanId(),feeCap||0n)));
 bind('recover',()=>send(ctx.lending,data('0ca35682',loanId())));
+
+const mobile=new URLSearchParams(location.search).get('mobile')==='1';
+const factory='0x4e59b44847b379578588920ca78fbf26c0b4956c';
+const factoryCode='0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe03601600081602082378035828234f58015156039578182fd5b8082525050506014600cf3';
+const titles=['Pool implementation','Lending implementation','Initialize test assets and proxies'];
+let stage;
+if(mobile){
+ $('intro').textContent='Three wallet confirmations, one per step. BSC Testnet only. Each request sends 0 tBNB plus gas to the CREATE2 deployer. Your connected address controls upgrades. Reconnect with the same wallet to resume.';
+ link($('intro'),'address',factory,' '+factory+' ↗');
+ $('mode').href='?mobile=0';$('mode').textContent='Use single transaction ↗';
+ $('restoreBox').hidden=true;$('deploy').textContent='Connect first';
+}
+const hasCode=async a=>!/^0x0*$/i.test(await rpc('eth_getCode',a,'latest'));
+async function verifyFactory(){
+ await guard();
+ if((await rpc('eth_getCode',factory,'latest')).toLowerCase()!==factoryCode)throw Error('Unexpected deployer code. Stopped.');
+}
+async function mobilePlan(){
+ const response=await fetch('./mobile.json',{cache:'no-store'});
+ const raw=await response.arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!=='2afa16415be2da125a127ab9df22f765a38a738024314cd2f23d0cd6e749c2d9')throw Error('Reload mobile build.');
+ const builds=JSON.parse(new TextDecoder().decode(raw));
+ const hash=h=>keccak_256(new Uint8Array(h.match(/../g).map(v=>parseInt(v,16))));
+ const salt=word(user),steps=[];
+ for(let i=0;i<3;i++){
+   const init=builds[i].slice(2)+(i===2?salt+word(steps[0].address)+word(steps[1].address):'');
+   steps.push({i,input:'0x'+salt+init,address:'0x'+hash('ff'+factory.slice(2)+salt+hash(init)).slice(-40)});
+ }
+ return steps;
+}
+async function nextStep(){
+ netReady=false;
+ await verifyFactory();
+ const plan=await mobilePlan();
+ for(const step of plan){
+   const pending=key()+'.mobile.'+step.address;
+   const last=localStorage.getItem(pending);
+   if(last){
+     const r=await rpc('eth_getTransactionReceipt',last);
+     if(!r){say('Pending · ');link($('status'),'tx',last,'Check BscScan and reconnect ↗');return}
+     localStorage.removeItem(pending);
+     if(BigInt(r.status)===1n&&!await hasCode(step.address))throw Error('Deployment not visible yet. Reconnect.');
+   }
+   if(await hasCode(step.address))continue;
+   stage={...step,pending};
+   const gas=BigInt(await rpc('eth_estimateGas',{from:user,to:factory,data:step.input,value:'0x0'}));
+   const q=await deploymentQuote(gas);
+   deployPrice=q.price;netReady=q.enough;
+   $('deploy').textContent='Deploy '+(step.i+1)+'/3 · '+titles[step.i];
+   say(netReady?'Ready · Step '+(step.i+1)+' of 3 · BSC Testnet':'Insufficient tBNB.');
+   return;
+ }
+ const root=plan[2].address;
+ const addresses={};
+ for(const [k,fn] of Object.entries({pool:'16f0115b',lending:'95e97eee',miner:'349dc329',usdt:'2f48ab7d',bem:'8765cf7b',beacon:'59659e90'}))
+   addresses[k]=addr(await read(root,fn));
+ for(const a of [addresses.pool,addresses.lending,addresses.beacon])
+   if(addr(await read(a,'8da5cb5b'))!==user)throw Error('Admin mismatch. Stopped.');
+ await guard();
+ ctx=addresses;$('addresses').replaceChildren();
+ for(const [k,a] of Object.entries({root,...ctx}))link($('addresses'),'address',a,k+' · '+a);
+ $('deployBox').hidden=true;$('console').hidden=false;
+ await refresh();say('Deployed · 3/3 · Upgrade owner verified');
+}
+async function mobileDeploy(){
+ const step=stage;
+ netReady=false;
+ try{
+   await verifyFactory();
+   if(!await hasCode(step.address)){
+     await send(factory,step.input,step);
+     if(!await hasCode(step.address))throw Error('Check receipt and reconnect.');
+   }
+ }catch(e){netReady=!localStorage.getItem(step.pending);throw e}
+ await nextStep();
+}
