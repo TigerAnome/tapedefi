@@ -6,7 +6,7 @@ const connected=()=>!!wallet
 function loadWallet(id){
  if(wallet!==id&&wallet){selected='';field.value=''}
  wallet=id
- $('address').textContent=id||'—'
+ $('address').textContent=id||''
  toolbar()
  refreshLive()
 }
@@ -177,20 +177,24 @@ function draw(s,failed=false){
  const expanded=new Set([...r.querySelectorAll('details[open]')].map(d=>d.dataset.group))
  const group=(key,ic,title,rows)=>'<details data-group="'+key+'" '+(expanded.has(key)?'open':'')+'><summary>'+glyph56(ic)+title+'</summary>'+rows+'</details>'
  let body='',spec=''
- if(!id)body+=row56(glyph56('bem')+' '+text('全網日產','Network / day'),fmtB(daily)+' BEM')+line('stack',L('verified'),v.toLocaleString()+' H')
+ const title=['礦機概覽','Miner overview','マイナー概要','채굴기 개요','Tổng quan máy đào','ภาพรวมเครื่องขุด','Ringkasan pelombong','Ringkasan penambang','Обзор майнера'][lang]
+ const heading=(name,badge)=>'<div class="fundTitle"><b>'+name+'</b><small>'+badge+'</small></div>'
+ if(!id)body+=heading(title,'PoD')+'<div class="metrics56 pair">'+metric56('bem',text('全網日產','Network / day'),fmtB(daily)+' BEM')+metric56('stack',L('verified'),v.toLocaleString()+' H')+'</div>'
  if(wallet){
   const count=line('wallet','TapeOut NFT · '+short(wallet),s.count??'—')
   if(id)spec+=count;else body+=count
   if(s.count&&!id)body+='<small>'+text('僅自動查找最近 5,000 個區塊的轉入記錄。其他礦機請輸入編號。','Auto-detection covers the last 5,000 blocks. Enter the NFT ID for older transfers.')+'</small>'
  }
  if(id){
-  body+=line(m?.s[9]===1n?'bolt':'alert',nftLink(id),!m?L('stale'):m.s[9]===1n?L('active'):text(['未啟動','','已撤銷','冷卻','已停止'],['Idle','','Revoked','Cooling','Stopped'])[Number(m.s[9])])
+  body+=heading(nftLink(id),glyph56(m?.s[9]===1n?'bolt':'alert')+' '+!m?L('stale'):m.s[9]===1n?L('active'):text(['未啟動','','已撤銷','冷卻','已停止'],['Idle','','Revoked','Cooling','Stopped'])[Number(m.s[9])])
   if(m){
    const owner='<a target="_blank" rel="noopener" href="https://bscscan.com/address/'+m.owner+'">'+short(m.owner)+' ↗</a>'
-   body+=line(wallet&&m.owner!==wallet?'alert':'wallet',wallet?(m.owner===wallet?L('match'):L('other')):text('持有人','Owner'),owner)
    spec+=line('stack',L('verified'),m.h+' H · '+(10000-Number(bps))/100+'%')+line('stack',text('未驗證池','Unverified pool'),m.j+' H · '+Number(bps)/100+'%')
    spec+=line('circuit','NAND / Latch',m.s[11]+' / '+m.s[12])+line('trend',text('最優設計 / 額外權重','Optimal / bonus'),(m.s[15]?'✓':'×')+' / '+m.s[14]+' H')
-   body+='<div class="metrics56">'+metric56('chip',text('有效算力','Power'),(m.h+m.j)+' H')+metric56('bem',L('daily'),fmtB(m.output)+' BEM')+metric56('coin',L('pending'),fmtB(m.pending)+' BEM')+'</div>'
+   body+='<div class="metrics56 pair">'+metric56('bem',L('daily'),fmtB(m.output)+' BEM')+metric56('coin',L('pending'),fmtB(m.pending)+' BEM')+'</div>'
+   body+=line('chip',text('有效算力','Power'),(m.h+m.j)+' H')
+   body+=line(wallet&&m.owner!==wallet?'alert':'wallet',wallet?(m.owner===wallet?L('match'):L('other')):text('持有人','Owner'),owner)
+
   }
  }
  if(id){
@@ -200,7 +204,7 @@ function draw(s,failed=false){
  const network=(id?line('bem',text('全網日產','Network / day'),fmtB(daily)+' BEM')+line('stack',L('verified'),v.toLocaleString()+' H'):'')+
   line('stack',text('未驗證池','Unverified pool'),u.toLocaleString()+' H')+line('trend',text('算力變化','Power change'),delta==null?'—':String(delta)+' H')
  const valuation=line('vault',text('認可估值','Collateral value'),'—')+line('percent','LTV 70% · '+tr('最高可借'),'—')+line('alert','80% · '+L('threshold'),'—')
- r.innerHTML=header+body+group('network','circuit',text('全網算力','Network power'),network)+group('value','vault',text('抵押估值','Valuation'),valuation+'<small>'+L('quote')+'</small>')
+ r.innerHTML=body+group('network','circuit',text('全網算力','Network power'),network)+group('value','vault',text('抵押估值','Valuation'),valuation+'<small>'+L('quote')+'</small>')+header
  r.classList.toggle('old',stale)
 }
 function rpc56(url,signal){
