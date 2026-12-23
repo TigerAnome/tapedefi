@@ -7,6 +7,13 @@
 <h1>Small miner lending</h1><p>Test assets only. You control upgrades with the deploying wallet. Use a dedicated test wallet with tBNB. No real USDT, BEM or NFTs.</p>
 <article><div>Max LTV<b id="ltv">70%</b></div><div>Recovery<b id="line">80%</b></div><div>Loan APR<b id="apr">8%</b></div></article>
 <div id="status" role="status"></div>
+<details id="help" style="margin-top:16px">
+<summary style="color:#58f6b5;cursor:pointer">Network setup · OKX Wallet</summary>
+<p>If BSC Testnet is already listed, select it in your wallet and reconnect. Otherwise choose an RPC and retry. To add it manually, use the settings below.</p>
+<label>RPC endpoint<select id="node"><option>https://bsc-testnet-dataseed.bnbchain.org</option><option>https://bsc-testnet-rpc.publicnode.com</option><option>https://bsc-testnet.bnbchain.org</option></select></label>
+<p>BSC Testnet · Chain ID 97 · tBNB<br>https://testnet.bscscan.com</p>
+<div class="row"><button id="copy">Copy RPC</button><button id="retry">Retry connection</button></div>
+</details>
 <section id="deployBox"><h2>01 &nbsp; Deploy test contracts</h2><div>One transaction creates the pool and lending proxies, vault beacon, mock miner, test USDT and test BEM. No token approval or payment to a third party.</div>
 <div id="preview">Connect to estimate gas.</div><button class="primary" id="deploy" disabled>Deploy on BSC Testnet</button>
 <details><summary>Restore from deployment transaction</summary><label>Transaction hash<input id="hash" placeholder="0x…"></label><button id="restore">Check receipt</button></details></section>
@@ -32,4 +39,4 @@
 <p>For a separate recovery test, publish a floor at or below the original trigger. Recovery sends the NFT to the official test wallet.</p><button id="recover">Execute official recovery</button></section>
 </div>
 <p><a href="./abi.json">ABI ↗</a> &nbsp; <a href="https://github.com/TigerAnome/tapedefi/tree/main/bsc-test">Source ↗</a></p>
-<script src="./console.js"></script></html>
+<script src="./console.js?v=rpc97b"></script></html>

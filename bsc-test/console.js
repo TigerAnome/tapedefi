@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),wallet=window.ethereum;
+const $=id=>document.getElementById(id),wallet=window.okxwallet?.request?window.okxwallet:window.ethereum;
 const rpc=(method,...params)=>wallet.request({method,params});
 const say=s=>$('status').textContent=s;
 const explorer='https://testnet.bscscan.com/';
@@ -88,13 +88,38 @@ async function refresh(){
  $('state').textContent='Wallet · '+fmt(bal)+' USDT / '+fmt(reward,8)+' BEM · Pool principal '+fmt(pr)+' USDT · Outstanding '+fmt(out)+' USDT · Floor '+fmt(floor)+' USDT '+(valid?'':'(update required)')+' · Limit '+fmt(floor*ltv/10000n)+' USDT · Deposits '+d+' · Loans '+n;
  $('position').textContent='';
 }
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('node').value);say('RPC copied.')}
+ catch{say($('node').value)}
+};
+$('retry').onclick=()=>$('connect').click();
+const is97=async()=>BigInt(await rpc('eth_chainId'))===97n;
+const switch97=()=>rpc('wallet_switchEthereumChain',{chainId:'0x61'});
+async function selectNetwork(){
+ if(await is97())return;
+ try{await switch97()}
+ catch(e){
+   if(Number(e.code)===4001)throw e;
+   if(Number(e.code)!==4902&&!/unknown chain|unrecognized chain|chain not added/i.test(e.message||''))throw e;
+   const endpoint=$('node').value;
+   say('Approve BSC Testnet · 97 · '+endpoint);
+   await rpc('wallet_addEthereumChain',{chainId:'0x61',chainName:'BSC Testnet',nativeCurrency:{name:'Test BNB',symbol:'tBNB',decimals:18},rpcUrls:[endpoint],blockExplorerUrls:['https://testnet.bscscan.com']});
+   if(!await is97())await switch97();
+ }
+ if(!await is97())throw Error('Select BSC Testnet in your wallet and retry.');
+}
 bind('connect',async()=>{
+ netReady=false;$('deploy').disabled=true;
  if(!wallet)throw Error('Open this page in a wallet DApp browser.');
  user=(await rpc('eth_requestAccounts'))[0].toLowerCase();
- if(BigInt(await rpc('eth_chainId'))!==97n){
-   try{await rpc('wallet_switchEthereumChain',{chainId:'0x61'})}
-   catch(e){if(e.code!==4902)throw e;await rpc('wallet_addEthereumChain',{chainId:'0x61',chainName:'BSC Testnet',nativeCurrency:{name:'Test BNB',symbol:'tBNB',decimals:18},rpcUrls:['https://data-seed-prebsc-1-s1.bnbchain.org:8545'],blockExplorerUrls:[explorer]})}
+ try{await selectNetwork()}
+ catch(e){
+   $('help').open=true;
+   if(Number(e.code)===4001)throw e;
+   say('Network setup failed. Select another RPC below and retry. '+String(e.message||e).slice(0,90));
+   return;
  }
+ $('help').open=false;say('BSC Testnet connected. Checking gas…');
  await guard();$('connect').textContent=user.slice(0,6)+'…'+user.slice(-4);
  wallet.on?.('accountsChanged',()=>location.reload());wallet.on?.('chainChanged',()=>location.reload());
  const raw=await (await fetch('./deployment.json',{cache:'no-store'})).arrayBuffer();
