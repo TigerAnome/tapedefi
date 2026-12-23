@@ -32,18 +32,41 @@ function money(n,places=8){
 }
 function details(){
  const n=amount(),annual=n*BigInt(rates[term]),interest=term?annual*BigInt(months[term])/120000n:annual/3650000n
- $('saveDetails').innerHTML=row56(val('proposed'),'APR '+(rates[term]/100).toFixed(2)+'%')+
- row56(val(term?'interest':'daily'),money(n?interest:null))+
- (expanded?(n?(term?row56(val('total'),money(n+interest)):row56(val('second'),money(annual/315360000000n,12))):'<p role="alert">'+val('invalid')+'</p>'):'')
+ $('saveDetails').innerHTML=row56(glyph56('percent')+val('proposed'),'APR '+(rates[term]/100).toFixed(2)+'%')+
+ row56(glyph56('coin')+val(term?'interest':'daily'),money(n?interest:null))+
+ (expanded?(n?(term?row56(glyph56('vault')+val('total'),money(n+interest)):row56(glyph56('time')+val('second'),money(annual/315360000000n,12))):'<p role="alert">'+val('invalid')+'</p>'):'')
 }
+const labels={
+ mine:'我的儲蓄|My savings|貯蓄一覧|내 저축|Tiền gửi của tôi|เงินออมของฉัน|Simpanan saya|Tabungan saya|Мои вклады',
+ earned:'可領利息|Claimable|受取可能利息|수령 가능 이자|Lãi có thể nhận|ดอกเบี้ยที่รับได้|Faedah tersedia|Bunga tersedia|К получению',
+ unlock:'距離到期|Time to maturity|満期まで|만기까지|Còn lại|ครบกำหนดใน|Baki tempoh|Jatuh tempo|До погашения',
+ rules:'計息規則|Interest rules|利息の仕組み|이자 규칙|Quy tắc tính lãi|วิธีคิดดอกเบี้ย|Kaedah faedah|Aturan bunga|Начисление',
+ claim:'隨時提息|Claim anytime|随時受取|수시 이자 수령|Nhận lãi tùy lúc|รับดอกเบี้ยทุกเมื่อ|Tuntut bila-bila masa|Klaim kapan saja|Проценты в любое время',
+ locked:'本金到期取|Principal at maturity|満期に元金返還|만기 원금 인출|Gốc khi đáo hạn|เงินต้นเมื่อครบกำหนด|Pokok saat matang|Pokok saat jatuh tempo|Сумма в конце срока',
+ compare:'查看儲蓄方案|Explore savings|プランを見る|상품 보기|Xem gói|ดูแผน|Lihat pelan|Lihat pilihan|Условия вкладов',
+ off:'尚未開放|Not live yet|準備中|준비 중|Chưa mở|ยังไม่เปิด|Belum dibuka|Belum tersedia|Скоро'
+}
+Object.assign(t,labels)
+function deck(){
+ const tag=(i,name)=>'<span>'+glyph56(i)+name+'</span>'
+ $('saveRules').querySelector('summary').textContent=val('rules')
+ $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
+ $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+val('off')+'</small></div>'+
+ '<div class="metrics56">'+metric56('unlock',val('flex'),'— USDT')+metric56('calendar',val('fixed'),'— USDT')+'</div>'+
+ row56(tag('coin',val('earned')),'— USDT')+row56(tag('time',val('unlock')),'—')+
+ '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div>'+
+ '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
+}
+
 function render(){
+ deck()
  document.querySelectorAll('a[href="#save"],#save h3').forEach(el=>{
  for(const node of el.childNodes)if(node.nodeType===3&&node.textContent.trim())node.textContent=val('title')
  })
  $('saveLabel').textContent=val('amount')
  $('estimate').textContent=val('calc')
  const button=(i,name,desc,active)=>'<button type="button" data-plan="'+i+'" aria-pressed="'+active+'">'+name+'<small>'+desc+'</small></button>'
- $('saveModes').innerHTML=button(0,val('flex'),'APR 3.00%',!term)+button(previous,val('fixed'),'APR 5.91–6.95%',!!term)
+ $('saveModes').innerHTML=button(0,glyph56('unlock')+val('flex'),'APR 3.00%',!term)+button(previous,glyph56('calendar')+val('fixed'),'APR 5.91–6.95%',!!term)
  $('saveTerms').innerHTML=months.slice(1).map((m,i)=>button(i+1,m+' '+val('month'),(rates[i+1]/100).toFixed(2)+'%',term===i+1)).join('')
  $('saveLabel').textContent=val('amount')+' · '+(term?val('fixed'):val('flex'))
  $('saveIntro').textContent=val('intro')

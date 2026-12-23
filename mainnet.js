@@ -1,3 +1,4 @@
+const glyph56=name=>'<svg class="glyph" viewBox="0 0 '+(name==='bem'?'134 143':'24 24')+'" aria-hidden="true"><use href="#ic-'+name+'"/></svg>'
 const $=id=>document.getElementById(id),show=(id,t)=>$(id).textContent=t
 let wallet='',serial=0
 const root=document.querySelector('main')
@@ -155,7 +156,7 @@ const L=k=>copy[k].split('|')[lang]
 const collection='0xb1024b89886B9a34Aa4ff5F31C411D708b20a14C'
 const box=document.createElement('div')
 box.id='livePanel'
-box.innerHTML='<div class="tag">TAPEOUT / BSC · 56</div><p data-live="hint"></p><form><input aria-label="TapeOut NFT ID" inputmode="numeric" maxlength="19" placeholder="NFT #"><button class="primary" data-live="search"></button></form><div id="owned"></div><div id="readout" aria-live="polite"></div><p data-live="quote"></p>'
+box.innerHTML='<div class="tag">'+glyph56('chip')+' TAPEOUT / BSC · 56</div><form><input aria-label="TapeOut NFT ID" inputmode="numeric" maxlength="19" placeholder="NFT #"><button class="primary" data-live="search"></button></form><div id="owned"></div><div id="readout" aria-live="polite"></div>'
 const field=box.querySelector('input')
 let selected='',context,cache,delta,lastHeight=0n,loading=false
 function place(){(root.hidden?$('vaults'):$('podMonitor')).append(box);$('vaults').classList.add('panel')}
@@ -163,31 +164,42 @@ function nav(){route();place()}
 const fmtB=n=>(Number(n)/1e8).toFixed(8)
 const row56=(label,val)=>'<div class="liveRow"><span>'+label+'</span><strong>'+val+'</strong></div>'
 const nftLink=(id)=>'<a target="_blank" rel="noopener" href="https://bscscan.com/nft/'+collection+'/'+id+'">#'+id+' ↗</a>'
+const metric56=(ic,title,value)=>'<div>'+glyph56(ic)+'<span>'+title+'</span><b>'+value+'</b></div>'
 function draw(s,failed=false){
  const r=$('readout')
  if(!s){r.textContent=failed?L('stale'):'…';return}
  const {m,id,time,block,daily,v,u,bps}=s
  const stale=failed||Date.now()-time>120000
- const header='<small class="'+(stale?'bad':'')+'">'+(stale?L('stale')+' · ':'')+'<a target="_blank" rel="noopener" href="https://bscscan.com/block/'+block+'">#'+block+' ↗</a> · '+new Date(time).toLocaleString(lang?codes[lang]:'zh-HK',{timeZone:'Asia/Kuala_Lumpur',hour12:false})+' MYT'+'</small>'
+ const header='<small class="'+(stale?'bad':'')+'">'+glyph56('time')+' '+(stale?L('stale')+' · ':'')+'<a target="_blank" rel="noopener" href="https://bscscan.com/block/'+block+'">#'+block+' ↗</a> · '+new Date(time).toLocaleString(lang?codes[lang]:'zh-HK',{timeZone:'Asia/Kuala_Lumpur',hour12:false})+' MYT'+'</small>'
  const text=(cn,en)=>lang===0?cn:en
- let body=''
+ const line=(ic,label,val)=>row56(glyph56(ic)+label,val)
+ const expanded=new Set([...r.querySelectorAll('details[open]')].map(d=>d.dataset.group))
+ const group=(key,ic,title,rows)=>'<details data-group="'+key+'" '+(expanded.has(key)?'open':'')+'><summary>'+glyph56(ic)+title+'</summary>'+rows+'</details>'
+ let body='',spec=''
+ if(!id)body+=row56(glyph56('bem')+' '+text('全網日產','Network / day'),fmtB(daily)+' BEM')+line('stack',L('verified'),v.toLocaleString()+' H')
  if(wallet){
-  body+=row56('TapeOut NFT · '+short(wallet),s.count??'—')
+  const count=line('wallet','TapeOut NFT · '+short(wallet),s.count??'—')
+  if(id)spec+=count;else body+=count
   if(s.count&&!id)body+='<small>'+text('僅自動查找最近 5,000 個區塊的轉入記錄。其他礦機請輸入編號。','Auto-detection covers the last 5,000 blocks. Enter the NFT ID for older transfers.')+'</small>'
  }
  if(id){
-  body+=row56(nftLink(id),!m?L('stale'):m.s[9]===1n?L('active'):text(['未啟動','','已撤銷','冷卻','已停止'],['Idle','','Revoked','Cooling','Stopped'])[Number(m.s[9])])
+  body+=line(m?.s[9]===1n?'bolt':'alert',nftLink(id),!m?L('stale'):m.s[9]===1n?L('active'):text(['未啟動','','已撤銷','冷卻','已停止'],['Idle','','Revoked','Cooling','Stopped'])[Number(m.s[9])])
   if(m){
    const owner='<a target="_blank" rel="noopener" href="https://bscscan.com/address/'+m.owner+'">'+short(m.owner)+' ↗</a>'
-   body+=row56(wallet?(m.owner===wallet?L('match'):L('other')):text('持有人','Owner'),owner)
-   body+=row56(L('verified'),m.h+' H · '+(10000-Number(bps))/100+'%')+row56(text('未驗證池','Unverified pool'),m.j+' H · '+Number(bps)/100+'%')
-   body+=row56('NAND / Latch',m.s[11]+' / '+m.s[12])+row56(text('最優設計 / 額外權重','Optimal / bonus'),(m.s[15]?'✓':'×')+' / '+m.s[14]+' H')
-   body+=row56(L('daily'),fmtB(m.output)+' BEM')+row56(L('pending'),fmtB(m.pending)+' BEM')
+   body+=line(wallet&&m.owner!==wallet?'alert':'wallet',wallet?(m.owner===wallet?L('match'):L('other')):text('持有人','Owner'),owner)
+   spec+=line('stack',L('verified'),m.h+' H · '+(10000-Number(bps))/100+'%')+line('stack',text('未驗證池','Unverified pool'),m.j+' H · '+Number(bps)/100+'%')
+   spec+=line('circuit','NAND / Latch',m.s[11]+' / '+m.s[12])+line('trend',text('最優設計 / 額外權重','Optimal / bonus'),(m.s[15]?'✓':'×')+' / '+m.s[14]+' H')
+   body+='<div class="metrics56">'+metric56('chip',text('有效算力','Power'),(m.h+m.j)+' H')+metric56('bem',L('daily'),fmtB(m.output)+' BEM')+metric56('coin',L('pending'),fmtB(m.pending)+' BEM')+'</div>'
   }
  }
- body+=row56(text('全網日產','Network / day'),fmtB(daily)+' BEM')+row56(L('verified'),v.toLocaleString()+' H')+row56(text('未驗證池','Unverified pool'),u.toLocaleString()+' H')+row56('Δ H',delta==null?'—':String(delta))
- body+=row56(text('認可估值','Collateral value'),'—')+row56('LTV 70% · '+tr('最高可借'),'—')+row56('80% · '+L('threshold'),'—')
- r.innerHTML=header+body
+ if(id){
+  spec+=line('chip',text('礦機合約','NFT contract'),'<a target="_blank" rel="noopener" href="https://bscscan.com/address/'+collection+'">'+short(collection)+' ↗</a>')
+  body+=group('miner','chip',text('礦機參數','Miner details'),spec)
+ }
+ const network=(id?line('bem',text('全網日產','Network / day'),fmtB(daily)+' BEM')+line('stack',L('verified'),v.toLocaleString()+' H'):'')+
+  line('stack',text('未驗證池','Unverified pool'),u.toLocaleString()+' H')+line('trend',text('算力變化','Power change'),delta==null?'—':String(delta)+' H')
+ const valuation=line('vault',text('認可估值','Collateral value'),'—')+line('percent','LTV 70% · '+tr('最高可借'),'—')+line('alert','80% · '+L('threshold'),'—')
+ r.innerHTML=header+body+group('network','circuit',text('全網算力','Network power'),network)+group('value','vault',text('抵押估值','Valuation'),valuation+'<small>'+L('quote')+'</small>')
  r.classList.toggle('old',stale)
 }
 function rpc56(url,signal){
@@ -232,7 +244,7 @@ async function refreshLive(){
  }
  const n=++serial
  for(const x of document.querySelectorAll('[data-live]'))x.textContent=L(x.dataset.live)
- $('scope').textContent=L('intro')+' · '+L('locked')
+ $('scope').textContent=L('intro');field.title=L('hint')
  if(network!==56){$('scope').textContent=L('locked');$('readout').textContent='BNB Smart Chain · 56';field.disabled=true;box.querySelector('button').disabled=true;loading=false;return}
  field.disabled=false;box.querySelector('button').disabled=false
  loading=true

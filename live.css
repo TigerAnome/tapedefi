@@ -23,3 +23,33 @@
 #estimate{width:100%;margin-top:22px;min-height:48px}
 #saver p{text-align:center;margin-bottom:0}
 @media(max-width:365px){#saveTerms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.accountDeck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;margin:22px auto}
+#account .accountDeck .panel{margin:0;width:100%;min-width:0;max-width:none}
+.accountDeck .tag,#saveGuide,.guide56,#mySavings .liveRow span,#saveGuide span,.guide56 span,.fundTitle{display:flex;align-items:center;gap:9px}
+#saveModes .glyph,.accountDeck .glyph,#saveGuide .glyph,#livePanel .glyph{width:20px;height:20px;flex:none;color:var(--g);vertical-align:middle}
+#saveModes .glyph{width:26px;height:26px}
+#saveGuide,.guide56{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:#b9cec5;font-size:13px;line-height:1.5;margin:18px 0}
+.guide56 span,#saveGuide span{gap:7px}
+#mySavings .guide56 .glyph,#saveGuide .glyph{width:16px;height:16px}
+.fundTitle{justify-content:space-between;font-size:22px;margin:23px 0 18px}
+#account .fundTitle small{margin:0;color:#a5bcb1;background:#1a2b25;padding:5px 10px;border-radius:8px;font-size:12px}
+.metrics56{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.metrics56>div{padding:15px;border-radius:14px;border:1px solid #27483d;background:linear-gradient(135deg,#112b22,#0c1814);display:grid;gap:9px;align-content:start}
+.metrics56 span{font-size:13px;color:#b7c9c2}
+.metrics56 b{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#readout .metrics56>div:first-child{grid-column:1/-1;display:flex;align-items:center}
+#readout .metrics56>div:first-child b{margin-left:auto}
+#mySavings .btn{width:100%;background:#133226;color:var(--g);border:1px solid #337556;font-size:15px}
+#mySavings .liveRow{font-size:14px}
+#account #scope{margin:8px 0}
+#livePanel details,#saveRules{margin-top:16px;font-size:14px}
+#livePanel summary,#saveRules summary{color:var(--g);cursor:pointer}
+@media(max-width:860px){.accountDeck{grid-template-columns:minmax(0,1fr);gap:16px}.metrics56>div{padding:12px}.metrics56 b{font-size:14px}#account .accountDeck .panel{padding:16px}.fundTitle{font-size:19px}}
+#livePanel .liveRow>span,#saveDetails .liveRow>span,#livePanel summary{display:flex;align-items:center;gap:8px}
+#livePanel .glyph,#saveDetails .glyph{color:var(--g);width:17px;height:17px;flex:none}
+#livePanel details{margin:0;border-bottom:1px solid #23392f}
+#livePanel summary{padding:14px 2px;list-style:none;font-weight:600}
+#livePanel summary::-webkit-details-marker{display:none}
+#livePanel summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 6px 3px auto;transform:rotate(45deg);transition:transform .2s}
+#livePanel details[open] summary:after{transform:rotate(225deg)}
+#livePanel details[open]{padding-bottom:10px}
