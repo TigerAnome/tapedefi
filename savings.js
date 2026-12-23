@@ -33,8 +33,9 @@ function money(n,places=8){
  return (n/u).toLocaleString('en-US')+('.'+String(n%u).padStart(18,'0').slice(0,places)).replace(/\.?0+$/,'')+' USDT'
 }
 function details(){
+ $('earnApr').textContent='APR '+(rates[term]/100).toFixed(2)+'%'
  const n=amount(),annual=n*BigInt(rates[term]),interest=term?annual*BigInt(months[term])/120000n:annual/3650000n
- $('saveDetails').innerHTML=row56(glyph56('percent')+val('proposed'),'APR '+(rates[term]/100).toFixed(2)+'%')+
+ $('saveDetails').innerHTML=row56(glyph56('earn')+val('proposed'),'APR '+(rates[term]/100).toFixed(2)+'%')+
  row56(glyph56('coin')+val(term?'interest':'daily'),money(n?interest:null))+
  (expanded?(n?(term?row56(glyph56('vault')+val('total'),money(n+interest)):row56(glyph56('time')+val('second'),money(annual/315360000000n,12))):'<p role="alert">'+val('invalid')+'</p>'):'')
 }
@@ -55,7 +56,7 @@ function deck(){
  $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+val('off')+'</small></div>'+
  '<div class="metrics56">'+metric56('unlock',val('flex'),'0 USDT')+metric56('calendar',val('fixed'),'0 USDT')+'</div>'+
- row56(tag('wallet',val('principal')),'0 USDT')+row56(tag('coin',val('earned')),'0 USDT')+
+ row56(tag('wallet',val('principal')),'0 USDT')+row56(tag('earn',val('earned')),'0 USDT')+
  '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div>'+
  '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
 }

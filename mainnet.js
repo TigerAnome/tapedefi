@@ -136,6 +136,8 @@ function updateNavigation(){
 addEventListener('scroll',updateNavigation,{passive:true});
 addEventListener('resize',updateNavigation);
 const copy={
+ payInterest:'支付利息|You pay interest|支払う利息|내는 이자|Lãi phải trả|ดอกเบี้ยที่จ่าย|Faedah dibayar|Bunga dibayar|Вы платите проценты',
+ earnInterest:'收取利息|You earn interest|受け取る利息|받는 이자|Lãi nhận được|ดอกเบี้ยที่ได้รับ|Faedah diterima|Bunga diterima|Вы получаете проценты',
  intro:'BSC 主網 · 只讀查詢|BSC mainnet · Read only|BSC メインネット · 読み取り専用|BSC 메인넷 · 읽기 전용|BSC mainnet · Chỉ đọc|BSC mainnet · อ่านอย่างเดียว|BSC mainnet · Baca sahaja|BSC mainnet · Hanya baca|BSC · Только чтение',
  threshold:'回收觸發線|Recovery threshold|回収基準|회수 기준|Ngưỡng thu hồi|เกณฑ์เรียกคืน|Ambang pemulihan|Ambang pemulihan|Порог выкупа',
  output:'挖礦產出|Mining output|採掘報酬|채굴 보상|Sản lượng|ผลผลิต|Hasil perlombongan|Hasil tambang|Добыча',
