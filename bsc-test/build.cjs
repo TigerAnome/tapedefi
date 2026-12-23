@@ -1,0 +1,15 @@
+const fs=require('fs'),solc=require('solc'),{id}=require('ethers');
+const sources=Object.fromEntries(fs.readdirSync('contracts').map(f=>['contracts/'+f,{content:fs.readFileSync('contracts/'+f,'utf8')}]));
+const settings={optimizer:{enabled:true,runs:100},evmVersion:'paris',outputSelection:{'*':{'*':['abi','evm.bytecode.object','storageLayout']}}};
+const out=JSON.parse(solc.compile(JSON.stringify({language:'Solidity',sources,settings}),{import:f=>({contents:fs.readFileSync('node_modules/'+f,'utf8')})}));
+for(const e of out.errors||[]) console.error(e.formattedMessage);
+if(out.errors?.some(e=>e.severity==='error'))process.exit(1);
+const contracts=Object.assign({},...Object.values(out.contracts));
+const data='0x'+contracts.Sandbox.evm.bytecode.object;
+console.log('Init bytes',(data.length-2)/2);
+if(data.length>49152*2+2)throw Error('init too large');
+const abi={};
+for(const name of ['Pool','Lending','MinerVault','TestCoin','SmallMiner','Sandbox','UpgradeableBeacon'])abi[name]=contracts[name].abi;
+fs.writeFileSync('abi.json',JSON.stringify(abi));
+fs.writeFileSync('deployment.json',JSON.stringify({data,topic:id('Ready(address,address,address,address,address,address)')}));
+module.exports=contracts;

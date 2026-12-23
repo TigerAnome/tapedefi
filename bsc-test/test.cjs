@@ -1,0 +1,121 @@
+const C=require('./build.cjs'),ganache=require('ganache'),E=require('ethers'),assert=require('node:assert/strict');
+const chain=ganache.provider({chain:{chainId:31337,hardfork:'shanghai'},miner:{timestampIncrement:1},logging:{quiet:true}});
+const rpc=new E.BrowserProvider(chain,undefined,{cacheTimeout:-1});rpc.pollingInterval=20;
+const u=n=>BigInt(n)*1000000n,b=n=>BigInt(n)*100000000n;
+const send=async p=>(await p).wait(), pass=s=>console.log('PASS',s);
+async function fails(p){await assert.rejects(p,e=>e.code==='CALL_EXCEPTION')}
+const advance=async seconds=>{await chain.request({method:'evm_increaseTime',params:[seconds]});await chain.request({method:'evm_mine',params:[]})};
+const at=(name,address,user)=>new E.Contract(address,C[name].abi,user);
+async function deploy(name,user){
+ const f=new E.ContractFactory(C[name].abi,'0x'+C[name].evm.bytecode.object,user);
+ const c=await f.deploy();await c.waitForDeployment();return c;
+}
+(async()=>{
+ const [admin,saver,a,z]=await Promise.all([0,1,2,3].map(i=>rpc.getSigner(i)));
+ const suite=await deploy('Sandbox',admin);
+ console.log('deployment gas',(await suite.deploymentTransaction().wait()).gasUsed.toString());
+ const pool=at('Pool',await suite.pool(),admin),loan=at('Lending',await suite.lending(),admin),
+ nft=at('SmallMiner',await suite.miner(),admin),usd=at('TestCoin',await suite.usdt(),admin),
+ bem=at('TestCoin',await suite.bem(),admin),beacon=at('UpgradeableBeacon',await suite.beacon(),admin);
+ const P=pool.target,L=loan.target;
+ assert.equal(await loan.ltv(),7000n);assert.equal(await loan.threshold(),8000n);
+ await fails(loan.connect(a).setParams.staticCall(5000,800));
+ await fails(loan.setParams.staticCall(9000,800));
+ await fails(loan.connect(a).quote.staticCall(u(30),100000));
+ await fails(pool.connect(a).lend.staticCall(1,a.address,1,2));
+ await fails(pool.initialize.staticCall(a.address,usd.target,L));
+ pass('roles, initialization, bounds');
+ const S=pool.connect(saver);
+ await send(usd.transfer(saver.address,u(4000)));
+ await send(usd.connect(saver).approve(P,u(4000)));
+ await fails(S.deposit.staticCall(u(1),2));
+ for(const [i,m] of [1,3,6,12].entries()){
+   await send(S.deposit(u(1000),m));
+   const d=await pool.deposits(i+1);
+   assert.equal(d.yield,[4925000n,16450000n,33750000n,69500000n][i]);
+   const date=new Date(Number(d.start)*1000),day=date.getUTCDate();
+   date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+m);
+   date.setUTCDate(Math.min(day,new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate()));
+   assert.equal(Number(d.end),+date/1000);
+ }
+ await fails(S.redeem.staticCall(1));await send(pool.setRate(1,620));assert.equal((await pool.deposits(1)).apr,591n);
+ pass('4 term payouts, calendar maturity, frozen rates, no early redemption');
+ for(let i=1;i<=7;i++){
+   const user=i===4?z:a;
+   await send(nft.mint(user.address,i,i===7?0:870000,i!==5,i!==6));
+   await send(nft.connect(user).approve(L,i));
+ }
+ const args=i=>[i,u(21),u(30),800,8000,100000];
+ const A=loan.connect(a),Z=loan.connect(z);
+ await fails(A.borrow.staticCall(...args(1)));
+ await send(loan.quote(u(30),100000,{gasLimit:150000}));
+ for(const i of [4,5,6,7])await fails(A.borrow.staticCall(...args(i)));
+ await fails(A.borrow.staticCall(1,u(21)+1n,...args(1).slice(2)));
+ await fails(A.borrow.staticCall(1,u(21),u(29),800,8000,100000));
+ for(let i=1;i<=4;i++)await send((i===4?Z:A).borrow(...args(i)));
+ await fails(A.borrow.staticCall(...args(1)));
+ const vaults=await Promise.all([1,2,3,4].map(async i=>(await loan.positions(i)).vault));
+ assert.equal(new Set(vaults).size,4);
+ for(let i=1;i<=4;i++)assert.equal(await nft.ownerOf(i),vaults[i-1]);
+ assert.equal(await usd.balanceOf(a.address),u(63));assert.equal(await usd.balanceOf(z.address),u(21));
+ assert.equal(await pool.lockedBackstop(),u(96));
+ pass('30 / 21 / 24, wrong owner, inactive, unverified, zero output, duplicate, 4 isolated vaults');
+ await advance(86400);
+ await fails(A.borrow.staticCall(...args(4)));
+ await fails(Z.claim.staticCall(1,true));
+ await send(nft.connect(z).claim(1));
+ const got=await bem.balanceOf(vaults[0]);assert.ok(got>=870000n);
+ await send(A.claim(1,false));assert.equal(await bem.balanceOf(a.address),got);
+ await fails(A.claim.staticCall(1,false));
+ await send(A.claim(2,true));assert.equal(await nft.ownerOf(2),vaults[1]);
+ assert.equal(await pool.outstanding(),u(84));
+ pass('external PoD settlement, independent withdrawals, no double credit');
+ const p2=await deploy('PoolV2',admin),l2=await deploy('LendingV2',admin),v2=await deploy('VaultV2',admin);
+ await fails(S.upgradeToAndCall.staticCall(p2.target,'0x'));
+ await fails(A.upgradeToAndCall.staticCall(l2.target,'0x'));
+ await fails(pool.upgradeToAndCall.staticCall(l2.target,'0x'));
+ await fails(beacon.connect(z).upgradeTo.staticCall(v2.target));
+ await fails(p2.initialize.staticCall(admin.address,usd.target,L));
+ const before=[await pool.deposits(1),await loan.positions(1)];
+ await send(pool.upgradeToAndCall(p2.target,'0x'));await send(loan.upgradeToAndCall(l2.target,'0x'));
+ await send(beacon.upgradeTo(v2.target));
+ for(const [name,addr] of [['PoolV2',P],['LendingV2',L],['VaultV2',vaults[0]]])
+   assert.equal(await at(name,addr,a).version(),2n);
+ assert.deepEqual(before.map(x=>x.toArray()),[(await pool.deposits(1)).toArray(),(await loan.positions(1)).toArray()]);
+ assert.equal(await pool.principal(),u(4000));assert.equal(await pool.outstanding(),u(84));
+ assert.equal(await at('VaultV2',vaults[0],a).borrower(),a.address);
+ assert.equal(await nft.ownerOf(1),vaults[0]);
+ await send(loan.setParams(5000,900));assert.equal(await loan.threshold(),6000n);
+ assert.equal((await loan.positions(1)).trigger,u(24));assert.equal((await loan.positions(1)).rate,800n);
+ await send(loan.setParams(7000,800));
+ pass('UUPS + beacon upgrade, storage and ownership intact, +10 points, old loan unchanged');
+ await send(loan.quote(u(24)+1n,100000,{gasLimit:150000}));await fails(loan.recover.staticCall(3));
+ await send(loan.quote(u(24),100000,{gasLimit:150000}));await send(loan.connect(saver).recover(3,{gasLimit:600000}));
+ assert.equal(await usd.balanceOf(a.address),u(66));assert.equal(await nft.ownerOf(3),admin.address);
+ assert.equal(await pool.freeBackstop(),u(100000-96));
+ await fails(loan.recover.staticCall(3));await send(A.claim(3,false));
+ await send(loan.quote(u(16),100000,{gasLimit:150000}));await send(loan.recover(4,{gasLimit:600000}));assert.equal(await nft.ownerOf(4),admin.address);
+ assert.equal(await pool.outstanding(),u(42));
+ pass('exact trigger, surplus 3, gap below principal covered, rewards retained');
+ await advance(366*86400);
+ await fails(loan.recover.staticCall(1));
+ assert.equal(await loan.fresh(),false);
+ await fails(pool.connect(a).redeem.staticCall(1));
+ for(let id=1;id<=4;id++)await send(S.redeem(id));
+ assert.equal(await usd.balanceOf(saver.address),4124625000n);await fails(S.redeem.staticCall(1));
+ assert.equal(await pool.principal(),0n);
+ pass('all savers paid USDT while loans outstanding, duplicate rejected');
+ await send(loan.pause(true));await send(nft.stop(1));
+ await send(bem.transfer(a.address,b(100)));await send(usd.connect(a).approve(P,u(42)));
+ await send(bem.connect(a).approve(L,b(100)));
+ await fails(A.repay.staticCall(1,1));
+ const start=(await loan.positions(1)).start,prev=await bem.balanceOf(admin.address);
+ const receipt=await send(A.repay(1,b(30)));
+ const elapsed=BigInt((await rpc.getBlock(receipt.blockNumber)).timestamp)-start;
+ assert.equal(await bem.balanceOf(admin.address)-prev,b(210)*800n*elapsed/(365n*86400n*10000n));
+ await send(A.claim(1,false));await send(A.repay(2,b(30)));
+ await fails(A.repay.staticCall(2,b(30)));
+ assert.equal(await nft.ownerOf(1),a.address);assert.equal(await pool.outstanding(),0n);
+ assert.equal(await usd.balanceOf(P),await pool.freeYield()+await pool.freeBackstop());
+ pass('8% BEM interest, stale paused stopped exit, closed vault, pool reconciliation');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>chain.disconnect());
