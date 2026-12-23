@@ -5,7 +5,7 @@ show('maxLtv','LTV '+fmt(market.ltv*100)+'%');
 show('borrowApr',aprText(market.loanApr*100));
 let token=0,term=3;
 function calc(reset=false){
-const c=coin('currency'),v=token?read('qty')*price.BEM:read('rig'),cap=Math.floor(v*market.ltv*1e8/price[c])/1e8;
+const c=coin('currency'),v=token?read('qty')*price.BEM:read('rig'),cap=Math.floor((Math.round(v*1e8)*Math.round(market.ltv*100))/(100*price[c]))/1e8;
 if(reset)$('loan').value=cap;
 const n=read('loan'),ok=v>0&&v<=1e12&&n>0&&n<=cap&&n>=1e-8;
 show('val',fmt(v)+' USDT');show('limit',fmt(cap)+' '+c);show('liq',fmt(v*market.auctionThreshold)+' USDT');show('fee',ok?fmt(n*price[c]*market.loanApr/price.BEM)+' BEM':'—');
