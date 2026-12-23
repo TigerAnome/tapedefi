@@ -42,7 +42,7 @@ function applyLanguage(){
   document.documentElement.classList.remove('localizing');
   document.title='TAPEDEFI · '+tr('讓算力流動起來');
   for(const [n,s] of staticText)n.nodeValue=localized(s);
-  for(const [id,label] of Object.entries({qty:'抵押資產',rig:'礦機 NFT',currency:'借款金額',asset:'儲蓄金額',current:'語言',chainBtn:'切換網絡'}))document.getElementById(id).setAttribute('aria-label',tr(label));
+  for(const [id,label] of Object.entries({qty:'抵押資產',rig:'礦機 NFT',currency:'借款金額',asset:'儲蓄金額',current:'語言',chainBtn:'切換網絡'}))document.getElementById(id)?.setAttribute('aria-label',tr(label));
   document.querySelector('.art img').alt='BEM '+tr('礦機');
   document.getElementById('current').innerHTML=flag(lang);
   document.querySelectorAll('#choices button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===lang)));

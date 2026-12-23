@@ -1,0 +1,13 @@
+#livePanel,#podMonitor,#vaults{min-width:0;overflow-wrap:anywhere}
+#livePanel{position:relative;z-index:1;font-size:14px}
+#livePanel p,#save .panel p,#scope{color:#a6bbb3;font-size:14px;line-height:1.65;margin:14px 0}
+#livePanel form{display:flex;gap:10px;margin:16px 0}
+#livePanel input{min-width:0;flex:1;width:0;background:#050c09;color:white;border:1px solid #345949;border-radius:12px;padding:12px;font-size:16px}
+#livePanel button{padding:10px 14px;border-radius:12px;max-width:55%;font-size:14px}
+.liveRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #20372f;padding:11px 0;color:#a9c1b8}
+.liveRow strong{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+#livePanel a,#owned button{color:#5deeb3}
+#owned button{border:1px solid #34664c;margin:2px;background:#11291e}
+#livePanel small{display:block;line-height:1.6;margin:10px 0}
+#livePanel .bad,#livePanel .old strong{color:#ffcd79}
+#vaults{max-width:720px;margin:28px auto}#address{overflow-wrap:anywhere}
