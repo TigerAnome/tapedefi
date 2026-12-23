@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-HK"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAPEDEFI · 風控測試台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f3faf7;background:radial-gradient(ellipse at 78% 6%,#0a3026,transparent 44%),#060b09;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}main{width:min(1040px,92%);margin:auto;padding:22px 0 70px}header,.line,summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:16px;border-bottom:1px solid #29453a}header a{font-size:20px;font-weight:800;letter-spacing:-1px;color:#fff}em,a,small,summary{color:#5cefb6;font-style:normal;text-decoration:none}small{font:600 12px monospace;letter-spacing:1.2px}h1{font-size:clamp(28px,5vw,46px);margin:7px 0 0;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 12px}p{margin:6px 0;color:#abc3b9}#hero{margin:25px 0 18px;background:radial-gradient(#5cefb620 1px,transparent 1px) right top/16px 16px}button{color:#7ff5c6;background:#10281f;border:1px solid #36614d;border-radius:10px;min-height:42px;padding:8px 13px;font:600 14px system-ui;cursor:pointer}button:enabled:hover{border-color:#69fabb}button:disabled{opacity:.41;cursor:default}.primary{background:#56efb4;color:#062216;border-color:#56efb4}.danger{color:#ffad9c;background:#341c19;border-color:#863629}
+section,details{background:linear-gradient(140deg,#0e201b,#09120f);border:1px solid #254438;padding:clamp(14px,2.6vw,24px);margin:14px 0;border-radius:19px;min-width:0}summary{cursor:pointer;font-weight:700}summary:after{content:'＋'}details[open] summary:after{content:'−'}details[open] summary{margin-bottom:18px}.grid,.metrics,.actions,.terms{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.metrics,.terms{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics div,.terms div{padding:13px;border-radius:12px;background:#07120e;border:1px solid #203b30;color:#abc3b9;font-size:13px}.metrics b,.terms b{display:block;font-size:clamp(16px,2.2vw,22px);color:#f3faf7}.terms button{width:100%;margin-top:10px}.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid #20342c;font-size:14px}.row:last-child{border:0}.row span{color:#abc3b9}.row b{text-align:right}.ok{color:#5cefb6}.warn{color:#ffcf71}.bad{color:#ff9685}#stamp{font:13px/1.7 monospace}#notice{position:sticky;top:6px;background:#192a22;color:#ffcf71;z-index:3;padding:12px 16px;border-radius:10px;overflow-wrap:anywhere}#notice:empty{display:none}#controls h2{margin-top:20px}#controls h2:first-child{margin-top:0}.actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.grid section{margin:0}#proofs{max-height:485px;overflow:auto}.muted{font-size:13px;color:#96ada2}.terms span{display:block}.terms strong{display:block;margin-top:6px}.row a{white-space:nowrap}#links a{font:13px monospace}.line>*{min-width:0}
+@media(max-width:710px){.grid{grid-template-columns:1fr}.terms,.metrics,.actions{grid-template-columns:1fr 1fr;gap:8px}.metrics div,.terms div{padding:10px}.row{font-size:13px}header a{font-size:17px}button{font-size:13px;padding-inline:10px}p{font-size:14px}#hero{background:none}}
+</style></head>
+<body><main>
+<header><a href="../">TAPE<em>DEFI</em></a><button id="wallet">連接管理錢包</button></header>
+<div id="hero"><small>BSC TESTNET · 97 / RISK LAB</small><h1>礦機風控測試台</h1>
+<p>獨立測試池 · 可直接查看，無需簽名。這裡的操作不會改動一般用戶的借款或存款。</p></div>
+<div class="line"><div id="stamp" aria-live="polite">正在讀取鏈上狀態…</div><button id="refresh">重新整理 ↻</button></div>
+<p id="notice" role="status"></p>
+<section><div class="line"><h2 id="title">測試礦機</h2><strong id="risk">—</strong></div>
+<div id="metrics" class="metrics"></div><p id="quote" class="muted"></p></section>
+<div class="grid"><section><h2>算力與產能</h2><div id="power"></div></section><section><h2>抵押金庫</h2><div id="vault"></div></section></div>
+<section><div class="line"><h2>加速定存</h2><button id="newTerms" disabled>新增四筆</button></div><p>每筆本金 100 TEST-USDT，1 分鐘模擬 1 個月。只有此測試池使用加速期限。</p><div id="terms" class="terms"></div><p id="interest" class="muted"></p></section>
+<section><h2>鏈上驗證結果</h2><p class="muted">顯示首輪測試已通過的檢查，與上方即時狀態分開記錄。</p><p>首輪開倉估值 50.375385，借出 21 TEST-USDT。估值高於 40.300308 時禁止回收，等於此值時僅模擬執行。實際回收價 39，歸還本金後退回 18 TEST-USDT，利息另以測試 BEM 結算。</p><div id="checks"></div></section>
+<details open><summary>測試交易紀錄</summary><div id="proofs">讀取中…</div></details>
+<details id="manage"><summary>管理操作</summary><p>僅限合約指定的測試管理員。每次操作都會要求錢包在測試鏈 97 簽名。</p><div id="controls"></div></details>
+<details><summary>測試合約與帳戶</summary><div id="links"></div></details>
+<a href="../?lang=zh">← 返回一般用戶測試頁</a>
+</main><script src="lab.js?v=1"></script></body></html>

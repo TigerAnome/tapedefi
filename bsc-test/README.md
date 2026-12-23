@@ -56,3 +56,11 @@ Run node dynamic.test.cjs for the local suite. To reproduce the read-only mainne
 [Beacon upgrade](https://testnet.bscscan.com/tx/0x59b6ff13bca4108aae6c2d32c1b6008ebd735d45ae9e2a5f3f180a59583d77eb) at 0x179618424Fc379c1CeDe5d597B5F26565a4F4Ca8 selects SettlementVault 0x8D8aC67AE5DDE203fb0349827cB8D448c6c8056c. The pool and lending proxies are unchanged. Run node cmpVault.cjs to check the original seven storage fields and node dynamic.test.cjs to exercise the upgrade. A fresh standalone Sandbox still uses the original beacon implementation until the beacon owner upgrades it.
 
 On repayment, release attempts the final mining claim, returns the NFT and pays the available BEM to the recorded borrower. Verify Reward and the BEM transfer in the receipt. RewardDeferred indicates a transfer failure. Existing balances and failed payouts remain accessible to the borrower through claim(id,false) after closure. Released vaults cannot collect new production. The website enables withdrawals only for a positive balance and checks deposit maturity against chain time.
+
+## Isolated risk lab on BSC Testnet (97)
+
+Open /bsc-test/admin/ without connecting a wallet to inspect the latest state and first drill receipts. Only the designated lab operator can run scenarios. No public deposits. This lab has independent proxy storage, reserves, mock NFT, mining data, prices and tokens. Do not transfer funds to it. It tests the lending implementation with controlled inputs. It cannot verify production TapeOut data or market liquidity.
+
+MinutePool uses the same rates and simple interest amounts as 1, 3, 6 and 12 months, but only its operator fixture uses 1, 3, 6 and 12 minute locks. It inherits Pool.redeem. The ordinary test pool is unchanged.
+
+Run npm ci, npm run build and node lab.test.cjs for the local scenario suite. The deployment addresses are in admin/deployment.json. The first run is recorded in admin/evidence.json. The test console never asks for a private key.
