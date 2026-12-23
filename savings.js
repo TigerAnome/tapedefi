@@ -52,8 +52,8 @@ function deck(){
  $('saveRules').querySelector('summary').textContent=val('rules')
  $('saveGuide').innerHTML=tag('time',val('claim'))+tag(term?'lock':'unlock',val(term?'locked':'anytime'))
  $('mySavings').innerHTML='<div class="tag">'+glyph56('vault')+' USDT / BSC · 56</div><div class="fundTitle"><b>'+val('mine')+'</b><small>'+val('off')+'</small></div>'+
- '<div class="metrics56">'+metric56('unlock',val('flex'),'— USDT')+metric56('calendar',val('fixed'),'— USDT')+'</div>'+
- row56(tag('coin',val('earned')),'— USDT')+row56(tag('time',val('unlock')),'—')+
+ '<div class="metrics56">'+metric56('unlock',val('flex'),'0 USDT')+metric56('calendar',val('fixed'),'0 USDT')+'</div>'+
+ row56(tag('coin',val('earned')),'0 USDT')+
  '<div class="guide56">'+tag('trend',val('claim'))+tag('lock',val('fixed')+' · '+val('locked'))+'</div>'+
  '<a class="btn" href="#save">'+val('compare')+' ↗</a>'
 }
