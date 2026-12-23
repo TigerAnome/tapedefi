@@ -11,3 +11,15 @@
 #livePanel small{display:block;line-height:1.6;margin:10px 0}
 #livePanel .bad,#livePanel .old strong{color:#ffcd79}
 #vaults{max-width:720px;margin:28px auto}#address{overflow-wrap:anywhere}
+#saveModes,#saveTerms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+#saveModes button,#saveTerms button{border:1px solid #34443f;background:#0b1512;border-radius:12px;padding:14px 4px;white-space:normal;overflow-wrap:anywhere;height:auto;min-width:0;font-size:15px;display:grid;gap:6px;place-items:center;color:#f5faf8;font-weight:600}
+#saveModes small,#saveTerms small{display:block;color:#aec6be;font:600 12px/1.4 system-ui;text-align:center;margin:0}
+#saveModes button[aria-pressed=true],#saveTerms button[aria-pressed=true]{border-color:var(--g);background:#123529;color:var(--g);box-shadow:inset 0 0 20px #4fffb00b}
+#saveModes button[aria-pressed=true] small,#saveTerms button[aria-pressed=true] small,#saveDetails strong{color:var(--g)}
+#saver{min-width:0}#saver .field{display:flex;align-items:center;padding-right:16px}#saver input{width:0;min-width:0;flex:1;font-size:18px}
+#saveTerms{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#saveTerms button{font-size:13px;padding:10px 2px}
+#saveDetails{font-size:14px}#saveDetails strong{overflow-wrap:anywhere}
+#estimate{width:100%;margin-top:22px;min-height:48px}
+#saver p{text-align:center;margin-bottom:0}
+@media(max-width:365px){#saveTerms{grid-template-columns:repeat(2,minmax(0,1fr))}}
