@@ -5,6 +5,7 @@ import "@openzeppelin/contracts-upgradeable/utils/ReentrancyGuardUpgradeable.sol
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/utils/math/Math.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 
 interface IRisk {
@@ -15,7 +16,7 @@ interface IRisk {
 /// Test deployment only. USDT units are those of the underlying token (18 decimals).
 contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgradeable {
     using SafeERC20 for IERC20;
-    enum State {None, Waiting, Funded, Repaid, Released}
+    enum State {None, Waiting, Funded, Repaid, Released, Auction, Sold}
     struct Order {
         address borrower;
         address lender;
@@ -33,6 +34,24 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
     address public treasury;
     uint256 public count;
     mapping(uint256 => Order) public orders;
+    uint256 public constant MAX_LTV=5000;
+    uint256 public constant DURATION=24 hours;
+    struct Auction {
+        uint8 reason;
+        uint256 observed;
+        uint256 end;
+        uint256 interest;
+        uint256 fee;
+        address winner;
+        uint256 high;
+    }
+    mapping(uint256=>Auction) public auctions;
+    mapping(address=>uint256) public refunds;
+    event Started(uint256 indexed id,uint8 reason,uint256 observed,uint256 thresholdValue,uint256 reserve,uint256 end);
+    event Leading(uint256 indexed id,address indexed bidder,uint256 amount);
+    event Refunded(address indexed bidder,uint256 amount);
+    event Relisted(uint256 indexed id,uint256 end);
+    event Sold(uint256 indexed id,address indexed winner,uint256 amount,uint256 lenderPaid,uint256 fee,uint256 surplus);
     uint256 public constant WINDOW=24 hours;
     uint256 public constant TERM=30 days;
     uint256 public constant SHARE=1000; // bps of interest
@@ -54,7 +73,7 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
     }
     function _value(uint256 tokenId,uint256 amount) private view returns(uint256 v){
         v=risk.approvedValue(address(miner),tokenId);
-        require(amount>0 && amount<=type(uint128).max && amount<=v/2,"valuation");
+        require(amount>0 && amount<=type(uint128).max && amount<=Math.mulDiv(v,MAX_LTV,10000),"valuation");
     }
     function list(uint256 tokenId,uint256 amount,uint256 tier) external nonReentrant returns(uint256 id){
         apr(tier);
@@ -70,7 +89,7 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
         Order storage o=orders[id];
         require(o.state==State.Waiting && block.timestamp<o.expires && o.borrower!=msg.sender,"closed");
         require(miner.ownerOf(o.tokenId)==address(this));
-        _value(o.tokenId,o.principal);
+        o.valuation=_value(o.tokenId,o.principal);
         o.state=State.Funded; o.lender=msg.sender; o.start=block.timestamp;
         _pay(o.borrower,o.principal);
         emit Matched(id,msg.sender,o.start);
@@ -92,6 +111,8 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
     function repay(uint256 id) external nonReentrant {
         Order storage o=orders[id];
         require(o.borrower==msg.sender);
+        (uint8 reason,)=trigger(id);
+        require(reason==0,"auction required");
         (uint256 interest,uint256 fee)=quote(id);
         o.state=State.Repaid;
         _pay(o.lender,o.principal+interest-fee);
@@ -106,5 +127,64 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
         o.state=State.Released;
         miner.transferFrom(address(this),o.borrower,o.tokenId);
         emit Released(id);
+    }
+    function threshold(uint256 id) public view returns(uint256){
+        return Math.mulDiv(orders[id].valuation,MAX_LTV+1000,10000);
+    }
+    // 1 = maturity, 2 = verified price. Never interpret missing quotes as zero value.
+    function trigger(uint256 id) public view returns(uint8 reason,uint256 observed){
+        Order storage o=orders[id];
+        if(o.state!=State.Funded)return (0,0);
+        if(block.timestamp>=o.start+TERM)return (1,0);
+        try risk.approvedValue(address(miner),o.tokenId) returns(uint256 v){
+            return (v!=0 && v<=threshold(id)?2:0,v);
+        }catch{return (0,0);}
+    }
+    // The platform contract fixes eligibility, reserve, recipients and end time.
+    // Anyone can relay the transaction, without discretion over those terms.
+    function startAuction(uint256 id) external nonReentrant {
+        (uint8 reason,uint256 observed)=trigger(id);
+        require(reason!=0,"not eligible");
+        Order storage o=orders[id];
+        require(miner.ownerOf(o.tokenId)==address(this),"custody");
+        (uint256 interest,uint256 fee)=quote(id);
+        o.state=State.Auction;
+        auctions[id]=Auction(reason,observed,block.timestamp+DURATION,interest,fee,address(0),0);
+        emit Started(id,reason,observed,threshold(id),o.principal+interest,block.timestamp+DURATION);
+    }
+    function bid(uint256 id,uint256 amount) external nonReentrant {
+        Auction storage a=auctions[id];
+        Order storage o=orders[id];
+        require(o.state==State.Auction && block.timestamp<a.end,"closed");
+        require(msg.sender!=o.borrower && amount>=o.principal+a.interest && amount>a.high,"bid");
+        if(a.winner!=address(0))refunds[a.winner]+=a.high;
+        a.winner=msg.sender;
+        a.high=amount;
+        _pay(address(this),amount);
+        emit Leading(id,msg.sender,amount);
+    }
+    function refund() external nonReentrant {
+        uint256 amount=refunds[msg.sender];
+        require(amount>0);
+        refunds[msg.sender]=0;
+        usdt.safeTransfer(msg.sender,amount);
+        emit Refunded(msg.sender,amount);
+    }
+    function finish(uint256 id) external nonReentrant {
+        Auction storage a=auctions[id];
+        Order storage o=orders[id];
+        require(o.state==State.Auction && block.timestamp>=a.end,"not ended");
+        if(a.winner==address(0)){
+            a.end=block.timestamp+DURATION;
+            emit Relisted(id,a.end);
+            return;
+        }
+        o.state=State.Sold;
+        uint256 debt=o.principal+a.interest;
+        usdt.safeTransfer(o.lender,debt-a.fee);
+        if(a.fee!=0)usdt.safeTransfer(treasury,a.fee);
+        if(a.high>debt)usdt.safeTransfer(o.borrower,a.high-debt);
+        miner.transferFrom(address(this),a.winner,o.tokenId);
+        emit Sold(id,a.winner,a.high,debt-a.fee,a.fee,a.high-debt);
     }
 }

@@ -61,3 +61,8 @@ header nav .flex{grid-template-columns:1fr 1.18fr .78fr 1.18fr 1.18fr}
 #desk details summary{cursor:pointer;color:var(--g);margin-top:12px}
 #desk .meter b{overflow-wrap:anywhere;max-width:130px}
 @media(max-width:380px){#desk .meter{grid-template-columns:68px 1fr minmax(70px,115px)}#desk .meter .stars{font-size:10px}}
+#desk .sale{display:grid;gap:12px;background:#201d12;border:1px solid #604c29;border-radius:16px;padding:16px;margin-top:14px;color:#ffcf7a}
+#desk .sale .bidError{color:#ff9d88}
+#desk .sale .bidError:empty{display:none}
+#desk .sale input{width:100%;min-width:0;margin:0}
+#desk [data-state=auction] .head span{color:#ffb572}

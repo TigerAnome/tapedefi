@@ -72,11 +72,26 @@ async function testMarket(provider,config){
   },
   async repay(id){
    const o=await order(id)
-   if(o[8]!==2n||o[0]!==BigInt(account))throw Error('Unavailable')
+   if(o[8]!==2n||o[0]!==BigInt(account)||(await this.auction(id)).reason!==0n)throw Error('Unavailable')
    const rate=[8n,20n,30n,40n,50n,60n][Number(o[5])]
    await limit(o[3]+o[3]*rate*30n/36500n)
    return write(book,encode('371fd8e6',id))
   },
+  async auction(id){
+   await verify()
+   const tag=await request('eth_blockNumber')
+   const [[reason,value],[threshold],sale]=await Promise.all(['ed684cc6','31eb7a1a','571a26a0'].map(s=>read(book,encode(s,id),tag)))
+   return {reason,value,threshold,sale}
+  },
+  startAuction:id=>write(book,encode('065de74c',id)),
+  async bid(id,amount){
+   const {sale}=await this.auction(id),o=await order(id)
+   if(o[8]!==5n||o[0]===BigInt(account)||amount<=sale[6]||amount<o[3]+sale[3])throw Error('Invalid bid')
+   await limit(amount)
+   return write(book,encode('598647f8',id,amount))
+  },
+  refund:()=>write(book,encode('590e1ae3')),
+  finish:id=>write(book,encode('d353a1cb',id)),
   release:id=>write(book,encode('37bdc99b',id))
  }
 }
