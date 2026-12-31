@@ -116,7 +116,7 @@ function loadWallet(id){
       listen(p);
       if(!switching){
         reconnect=Object.keys(injected()).find(k=>injected()[k]===p)||'';
-        remember('reconnect',reconnect);if(!atDesk())location.hash='account'
+        remember('reconnect',reconnect);if(!atDesk()&&!atMajor())location.hash='account'
       }
       useNetwork(id,ids[0].toLowerCase());notify(tr('已連接錢包')+' · '+networks[id].chainName);
     }catch{
@@ -134,11 +134,12 @@ function loadWallet(id){
     else{useNetwork(id,wallet);notify('BSC / X Layer / Base'+' · '+networks[id].chainName)}
   };
   function atDesk(){return ['#c2c','#c2c-lend','#c2c-market'].includes(location.hash)}
+  function atMajor(){return /^#collateral(?:-(?:btc|eth|bnb|sol))?$/.test(location.hash)}
   function route(){
     const active=['#account','#vaults'].includes(location.hash);
     
-    $('desk').hidden=!atDesk();root.hidden=active||atDesk();
-    if(atDesk())window.scrollTo({top:0,behavior:'instant'});
+    $('desk').hidden=!atDesk();$('majorView').hidden=!atMajor();root.hidden=active||atDesk()||atMajor();
+    if(atDesk()||atMajor())window.scrollTo({top:0,behavior:'instant'});
     $('account').hidden=!active;document.body.classList.toggle('center',active);
     updateNavigation();
     if(active){if(location.hash==='#vaults')$('vaults').scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'})}
@@ -147,7 +148,7 @@ function loadWallet(id){
 function updateNavigation(){
   const inAccount=['#account','#vaults'].includes(location.hash);
   const bottom=scrollY+innerHeight>=document.body.offsetHeight-5;
-  const item=atDesk()?2:inAccount?4:scrollY<20?0:$('save').getBoundingClientRect().top<innerHeight*.45||bottom?3:$('borrow').getBoundingClientRect().top<innerHeight*.45?1:0;
+  const item=atMajor()?1:atDesk()?2:inAccount?4:scrollY<20?0:$('save').getBoundingClientRect().top<innerHeight*.45||bottom?3:$('borrow').getBoundingClientRect().top<innerHeight*.45?1:0;
   document.querySelectorAll('nav .flex a').forEach((a,i)=>{
     a.classList.toggle('active',item===i);
     if(item===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
