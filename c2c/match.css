@@ -34,8 +34,8 @@ header nav .flex{grid-template-columns:1fr 1.18fr .78fr 1.18fr 1.18fr}
 #desk .stars{color:var(--gold);font-size:12px;white-space:nowrap;letter-spacing:1px}
 #desk .rates .stars{font-size:clamp(8px,2vw,12px);letter-spacing:0}
 #desk button.on{background:#15372b;border-color:var(--g);color:var(--g)}
-#desk .heroMin{display:flex;align-items:center;justify-content:space-between;gap:10px;background:radial-gradient(ellipse at 84% 57%,#145b4144,transparent 60%);padding-bottom:10px}
-#desk .heroMin img{width:32%;max-width:135px;aspect-ratio:1;object-fit:contain}
+#desk .heroMin{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px}
+#desk .heroMin img{width:32%;max-width:135px;aspect-ratio:1;object-fit:contain;mix-blend-mode:screen}
 #desk .bar{background:#233d35;height:5px;border-radius:8px;overflow:hidden;margin:14px 0}
 #desk .bar i{display:block;background:var(--g);height:100%;border-radius:8px}
 #desk .orders{margin:22px 0;display:grid;gap:14px}
