@@ -1,0 +1,12 @@
+# C2C miner credit — isolated test build
+
+The public routes /#c2c and /#c2c-lend use desk.js and browser-local trial requests only. They do not call a wallet to move assets. A trial ID or price has no authority over the contracts. Do not use the website trial as evidence of a loan, a valuation or an NFT transfer. The unrelated savings product uses separate contracts.
+
+Run npm install and npm test inside this directory with Node 20 or 22. The test compiles the proxy, implementation and fixtures and creates an ephemeral EVM (31337). It uses independent borrower and funder accounts, tests access and expiry conditions, then runs the staging EIP-1193 client in test-wallet.js against the deployed proxy. Fixtures are not real miners or money. No mainnet deployment is included.
+
+- One NFT per request. Maximum principal is half the accepted value, checked on listing and again at funding. Single fill only. Funding routes the exact principal from lender to borrower via the contract's allowance. No savings funds are used.
+- Standard 8% APR or priority 20/30/40/50/60%. Ranking does not promise execution. Interest starts on fill. Test terms are 24 hours to match and 30 days to repay. Simple interest uses elapsed seconds over 365 days, capped at maturity. Treasury receives 10% of actual interest, rounded down in token units.
+- After the matching deadline, fund is blocked. Any account can execute release(id) only to the original borrower. A keeper is needed to send this transaction unattended. The browser trial computes its unlocked status directly from the deadline.
+- Late repayment remains possible. No seizure or forced sale is implemented in this test. Default resolution, mining revenue rights and a production risk adapter are outstanding. The test oracle is manual, not a production price feed.
+- Before connecting a shared test deployment, pin chain, proxy, collection, test token and oracle in a separate staging build. Never accept a target from a visitor. The client only accepts 97 or 31337. Validate wallet, custody, price freshness, keeper funding and governance. Repay approval covers maximum contractual interest. Review any residual allowance.
+- The test implementation is UUPS and restricts upgrades to its owner. Do not use real funds. Mainnet requires verified valuation, custody and settlement policies, independent review, multisig controls and a separate deployment decision.
