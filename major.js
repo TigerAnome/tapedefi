@@ -99,11 +99,11 @@ const ASSETS = [
 
 // 9-language dictionary: zh | en | ja | ko | vi | th | ms | id | ru
 const COPY = {
-  previewBadge: '測試預覽|Test Preview|テストプレビュー|테스트 미리보기|Xem trước|พรีวิวทดสอบ|Pratonton Ujian|Pratinjau Uji|Тест-превью',
-  notLiveBadge: '未正式支援 · 預覽|Not Live · Preview|未対応・プレビュー|미지원 · 미리보기|Chưa mở · Xem trước|ยังไม่เปิดจริง · พรีวิว|Belum Rasmi · Pratonton|Belum Resmi · Pratinjau|Не запущено · Превью',
-  entryTag: 'MAJOR ASSETS / PREVIEW|MAJOR ASSETS / PREVIEW|主要資産 / プレビュー|주요 자산 / 미리보기|TÀI SẢN CHÍNH / XEM TRƯỚC|สินทรัพย์หลัก / พรีวิว|ASET UTAMA / PRATONTON|ASET UTAMA / PRATINJAU|ОСНОВНЫЕ АКТИВЫ / ПРЕВЬЮ',
-  entryTitle: '主流資產抵押借貸（試算預覽）|Major Asset Collateral Lending (Preview)|主要資産の担保借入（試算プレビュー）|주요 자산 담보 대출 (미리보기)|Vay thế chấp tài sản chính (Xem trước)|สินเชื่อค้ำประกันสินทรัพย์หลัก (พรีวิว)|Pinjaman Cagaran Aset Utama (Pratonton)|Pinjaman Agunan Aset Utama (Pratinjau)|Займы под основные активы (Превью)',
-  entryDesc: '探索 BTC、ETH、BNB、SOL 抵押試算。當前僅為前端預覽介面：初始價格為歷史參考快照（非即時報價），各幣種獨立驗證時間戳與有效性，所有 LTV、年利率與清算參數皆為示例，不發起交易或簽名。|Explore BTC, ETH, BNB, and SOL collateral simulations. Frontend preview only: initial prices are historical reference snapshots (not live), each asset validates its own timestamp independently, all LTV/APR/liquidation numbers are examples, and no transactions or signing occur.|BTC・ETH・BNB・SOL の担保試算をプレビュー。初期価格は履歴スナップショット（リアルタイムではありません）で、各資産が個別に時刻と有効性を検証します。取引・署名は行いません。|BTC, ETH, BNB, SOL 담보 시뮬레이션 미리보기입니다. 초기 시세는 과거 참고 스냅샷(실시간 아님)이며 자산별로 독립 검증합니다. 모든 수치는 예시이며 거래나 서명이 발생하지 않습니다.|Khám phá mô phỏng thế chấp BTC, ETH, BNB, SOL. Bản xem trước: giá ban đầu là ảnh chụp lịch sử (không phải trực tiếp), mỗi tài sản tự xác thực dấu thời gian riêng. Không gửi giao dịch hay ký ví.|สำรวจการจำลองค้ำประกัน BTC, ETH, BNB, SOL ราคาเริ่มต้นเป็นภาพอ้างอิงย้อนหลัง (ไม่ใช่ราคาสด) แต่ละเหรียญตรวจสอบเวลาแยกอิสระ ไม่ส่งธุรกรรมหรือขอลงนาม|Terokai simulasi cagaran BTC, ETH, BNB, SOL. Harga awal ialah petikan sejarah (bukan langsung), setiap aset mengesahkan cap masa secara berasingan. Tiada transaksi atau tandatangan.|Jelajahi simulasi agunan BTC, ETH, BNB, SOL. Harga awal adalah cuplikan historis (bukan langsung), tiap aset memvalidasi stempel waktu sendiri. Tanpa transaksi atau tanda tangan.|Предпросмотр залога BTC, ETH, BNB, SOL. Исходные цены — исторический снимок (не live), каждый актив проверяет свой timestamp отдельно. Без транзакций и подписей.',
+  entryTag: 'MAJOR ASSETS / COLLATERAL|MAJOR ASSETS / COLLATERAL|主要資産 / 担保|주요 자산 / 담보|TÀI SẢN CHÍNH / THẾ CHẤP|สินทรัพย์หลัก / ค้ำประกัน|ASET UTAMA / CAGARAN|ASET UTAMA / AGUNAN|ОСНОВНЫЕ АКТИВЫ / ЗАЛОГ',
+  entryTitle: '主流資產抵押借貸|Major Asset Collateral Lending|主要資産の担保借入|주요 자산 담보 대출|Vay thế chấp tài sản chính|สินเชื่อค้ำประกันสินทรัพย์หลัก|Pinjaman Cagaran Aset Utama|Pinjaman Agunan Aset Utama|Займы под основные активы',
+  entryDesc: '實際抵押借貸尚未開放，以下僅供 BTC、ETH、BNB、SOL 試算參考（不發起鏈上交易或簽名）。初始價格為歷史參考快照（非即時報價），各幣種獨立驗證時間戳與有效性，所有 LTV、年利率與清算參數皆為示例。|Actual borrowing has not yet opened. Calculation only for BTC, ETH, BNB, and SOL (no on-chain transactions or wallet signing). Initial prices are historical reference snapshots (not live); each asset validates its own timestamp independently, and all LTV/APR/liquidation figures are examples.|実際の担保借入は未開始です。以下は BTC・ETH・BNB・SOL の試算専用（取引・署名なし）です。初期価格は履歴スナップショット（リアルタイム不可）で、各資産が個別に時刻と有効性を検証し、LTV・年利・清算数値はすべて例示です。|실제 담보 대출은 아직 열리지 않았습니다. 아래는 BTC, ETH, BNB, SOL 계산 전용(거래·서명 없음)입니다. 초기 시세는 과거 참고 스냅샷(실시간 아님)이며 자산별로 독립 검증하고 모든 LTV·연이율·청산 수치는 예시입니다.|Hoạt động vay thế chấp thực tế chưa mở. Dưới đây chỉ dùng để tính toán cho BTC, ETH, BNB, SOL (không giao dịch hay ký ví). Giá ban đầu là ảnh chụp lịch sử (không trực tiếp); mỗi tài sản tự xác thực thời gian riêng và mọi LTV/APR/thanh lý chỉ là ví dụ.|ยังไม่เปิดให้กู้ยืมจริง ด้านล่างใช้เพื่อคำนวณ BTC, ETH, BNB, SOL เท่านั้น (ไม่มีธุรกรรมหรือลงนาม) ราคาเริ่มต้นเป็นภาพอ้างอิงย้อนหลัง (ไม่ใช่ราคาสด) แต่ละเหรียญตรวจสอบเวลาแยกอิสระ และค่า LTV/APR/ชำระบัญชีเป็นเพียงตัวอย่าง|Pinjaman cagaran sebenar belum dibuka. Berikut adalah kiraan sahaja untuk BTC, ETH, BNB, SOL (tiada transaksi atau tandatangan). Harga awal ialah petikan sejarah (bukan langsung); setiap aset mengesahkan cap masa sendiri dan semua nilai LTV/APR/pembubaran adalah contoh.|Pinjaman agunan nyata belum dibuka. Di bawah ini hanya untuk perhitungan BTC, ETH, BNB, SOL (tanpa transaksi atau tanda tangan). Harga awal adalah cuplikan historis (bukan langsung); tiap aset memvalidasi stempel waktu sendiri dan semua angka LTV/APR/likuidasi hanyalah contoh.|Реальные займы под залог ещё не открыты. Ниже доступен только расчёт для BTC, ETH, BNB и SOL (без транзакций и подписей). Исходные цены — исторический снимок (не live); каждый актив проверяет timestamp отдельно, а все LTV, APR и пороги ликвидации — примеры.',
+  cardNonLiveNote: '實際借款尚未開放 · 僅供試算，不發起交易|Borrowing not yet open · Calculation only, no transactions|実際の借入は未開始 · 試算のみ・取引なし|실제 대출 미개시 · 계산 전용, 거래 없음|Chưa mở vay thực tế · Chỉ tính toán, không giao dịch|ยังไม่เปิดกู้จริง · ใช้คำนวณเท่านั้น ไม่มีธุรกรรม|Pinjaman sebenar belum dibuka · Kiraan sahaja, tiada transaksi|Pinjaman nyata belum dibuka · Hanya perhitungan, tanpa transaksi|Реальные займы не открыты · Только расчёт, без транзакций',
+  exampleTag: '示例|Example|例示|예시|Mẫu|ตัวอย่าง|Contoh|Contoh|Пример',
   refPrice: '參考價 (USD)|Ref. price (USD)|参考価格 (USD)|참고 시세 (USD)|Giá tham khảo (USD)|ราคาอ้างอิง (USD)|Harga rujukan (USD)|Harga referensi (USD)|Ориентир (USD)',
   exampleLtv: '示例上限 LTV|Example max LTV|例示上限 LTV|예시 최대 LTV|LTV tối đa (mẫu)|LTV สูงสุด (ตัวอย่าง)|LTV maks. (contoh)|LTV maks. (contoh)|Макс. LTV (пример)',
   exampleApr: '示例年利率|Example APR|例示年利|예시 연이율|APR mẫu|APR ตัวอย่าง|APR contoh|APR contoh|Пример APR',
@@ -111,8 +111,8 @@ const COPY = {
   entryFoot: '初始僅顯示歷史參考快照（非即時報價）；詳情頁可按單幣獨立刷新公開報價或切換至純假設試算案例。估值以 USD 計價，借款 USDT 假設 1 USDT ≈ 1 USD。|Initial values show historical reference snapshots (not live). In the detail view, refresh public quotes per asset or switch to a pure hypothetical example. Valuation is in USD; USDT borrow assumes 1 USDT ≈ 1 USD.|初期値は履歴参考スナップショット（リアルタイム不可）。詳細画面で資産ごとの公開価格を更新するか純仮定ケースに切替可能です。評価額は USD、借入 USDT は 1 USDT ≈ 1 USD を仮定します。|초기값은 과거 참고 스냅샷(실시간 아님)입니다. 상세 화면에서 자산별 공개 시세를 갱신하거나 순수 가정 사례로 전환할 수 있습니다. 평가는 USD, USDT 대출은 1 USDT ≈ 1 USD를 가정합니다.|Giá trị ban đầu là ảnh chụp lịch sử (không phải giá trực tiếp). Ở trang chi tiết có thể làm mới báo giá từng đồng hoặc chuyển sang trường hợp giả định thuần túy. Định giá bằng USD; vay USDT giả định 1 USDT ≈ 1 USD.|ค่าเริ่มต้นเป็นภาพอ้างอิงย้อนหลัง (ไม่ใช่ราคาสด) ในหน้ารายละเอียดสามารถรีเฟรชราคาแยกตามเหรียญหรือสลับเป็นกรณีสมมติล้วนได้ ประเมินมูลค่าเป็น USD และยอดกู้ USDT สมมติ 1 USDT ≈ 1 USD|Nilai awal ialah petikan rujukan sejarah (bukan langsung). Di halaman butiran anda boleh muat semula sebut harga setiap aset atau tukar ke kes andaian tulen. Penilaian dalam USD; pinjaman USDT mengandaikan 1 USDT ≈ 1 USD.|Nilai awal adalah cuplikan historis (bukan langsung). Di halaman detail, segarkan kuotasi tiap aset atau beralih ke contoh hipotesis murni. Valuasi dalam USD; pinjaman USDT mengasumsikan 1 USDT ≈ 1 USD.|Исходные цены — исторический снимок (не live). На странице расчёта можно обновить котировки по каждому активу или переключиться на чисто гипотетический пример. Оценка в USD; заём USDT предполагает 1 USDT ≈ 1 USD.',
   backBorrow: '← 返回抵押借貸|← Back to Borrow|← 担保借入へ戻る|← 담보 대출로 돌아가기|← Quay lại Vay thế chấp|← กลับไปหน้ากู้ยืม|← Kembali ke Pinjaman|← Kembali ke Pinjaman|← Назад к займам',
   detailTitle: '主流資產抵押試算詳情|Major Asset Collateral Simulator|主要資産の担保試算詳細|주요 자산 담보 시뮬레이션|Chi tiết mô phỏng thế chấp|รายละเอียดจำลองการค้ำประกัน|Butiran Simulasi Cagaran|Detail Simulasi Agunan|Калькулятор залога активов',
-  warnTitle: '測試 / 預覽模式 · 該資產尚未正式支援主網抵押借貸|Test / Preview Mode · Not Yet Supported on Mainnet|テスト／プレビュー表示 · メインネット担保借入は未対応|테스트 / 미리보기 · 메인넷 담보 대출 미지원 자산|Chế độ Thử nghiệm / Xem trước · Chưa hỗ trợ trên Mainnet|โหมดทดสอบ / พรีวิว · ยังไม่รองรับบนเมนเน็ตจริง|Mod Ujian / Pratonton · Belum Disokong di Mainnet|Mode Uji / Pratinjau · Belum Didukung di Mainnet|Тест / Превью · Актив ещё не поддерживается в мейннете',
-  warnBody: '所有參數（LTV、年利率、清算閾值）僅為試算示例，不代表已確定主網條款，亦未沿用原礦機 70% 抵押率。現時報價超過 15 分鐘、缺失或時間戳異常將自動暫停試算；估值以 USD 計價，借款 USDT 僅作 1 USDT ≈ 1 USD 近似換算。本頁純屬前端只讀模擬：不發起交易、不請求簽名或授權、不部署合約。|All LTV, APR, and liquidation numbers are illustrative examples—not mainnet terms and not copied from miner 70% ratios. Current-quote simulation pauses automatically if a quote is missing, invalid, or older than 15 minutes. Valuation is in USD; USDT borrowing assumes 1 USDT ≈ 1 USD. Read-only preview: no transactions, signing, approvals, or contract deployment.|すべてのパラメータは例示でありメインネット条件や採掘機の 70% ルールではありません。15 分超の古い価格・欠損・異常時刻は自動で試算を停止します。評価額は USD、借入 USDT は 1 USDT ≈ 1 USD の近似仮定です。取引・署名・承認・契約配備は行いません。|모든 LTV·연이율·청산 수치는 예시이며 메인넷 조건이나 채굴기 70% 규칙이 아닙니다. 시세가 15분을 초과하거나 누락·오류 시 현재가 시뮬레이션이 자동 중지됩니다. 평가는 USD 기준이며 USDT 대출은 1 USDT ≈ 1 USD로 가정합니다. 거래·서명·승인·컨트랙트 배포는 없습니다.|Mọi thông số chỉ là ví dụ minh họa, không phải điều khoản mainnet hay tỷ lệ 70% của máy đào. Báo giá thiếu, lỗi hoặc quá 15 phút sẽ tự động tạm dừng mô phỏng hiện tại. Định giá tính bằng USD; vay USDT giả định 1 USDT ≈ 1 USD. Chỉ xem trước, không gửi giao dịch hay ký ví.|ค่าทั้งหมดเป็นเพียงตัวอย่าง ไม่ใช่เงื่อนไขเมนเน็ตหรือสัดส่วน 70% ของเครื่องขุด หากราคาหาย ผิดพลาด หรือเก่าเกิน 15 นาที ระบบจะหยุดคำนวณราคาปัจจุบันอัตโนมัติ มูลค่าคิดเป็น USD และยอดกู้ USDT สมมติ 1 USDT ≈ 1 USD พรีวิวอ่านอย่างเดียว ไม่ส่งธุรกรรมหรือลงนาม|Semua parameter hanyalah contoh, bukan terma mainnet atau kadar 70% pelombong. Simulasi semasa dijeda jika sebut harga tiada, tidak sah atau melebihi 15 minit. Penilaian dalam USD; pinjaman USDT mengandaikan 1 USDT ≈ 1 USD. Pratonton baca sahaja tanpa transaksi atau tandatangan.|Semua parameter hanya contoh, bukan ketentuan mainnet atau rasio 70% penambang. Simulasi harga saat ini otomatis dijeda jika kuotasi hilang, tidak valid, atau lewat 15 menit. Valuasi dalam USD; pinjaman USDT mengasumsikan 1 USDT ≈ 1 USD. Hanya pratinjau tanpa transaksi atau tanda tangan.|Все параметры — примеры, а не условия мейннета и не копия 70% правил майнера. При отсутствии, ошибке или устаревании котировки (>15 мин) расчёт приостанавливается. Оценка в USD; заём USDT предполагает 1 USDT ≈ 1 USD. Только превью без транзакций и подписей.',
+  warnTitle: '實際抵押借貸尚未開放 · 僅供試算（不發起交易）|Actual Borrowing Not Yet Open · Calculation Only (No Transactions)|実際の担保借入は未開始 · 試算専用（取引なし）|실제 담보 대출 미개시 · 계산 전용 (거래 없음)|Chưa mở vay thế chấp thực tế · Chỉ tính toán (Không giao dịch)|ยังไม่เปิดให้กู้ยืมจริง · สำหรับคำนวณเท่านั้น (ไม่มีธุรกรรม)|Pinjaman Cagaran Sebenar Belum Dibuka · Kiraan Sahaja (Tiada Transaksi)|Pinjaman Agunan Nyata Belum Dibuka · Hanya Perhitungan (Tanpa Transaksi)|Реальные займы под залог не открыты · Только расчёт (Без транзакций)',
+  warnBody: '此資產尚未開放真實主網借貸。以下 LTV、年利率與清算閾值皆為試算示例，不代表主網條款，亦未沿用原礦機 70% 抵押率。現時報價超過 15 分鐘、缺失或時間戳異常將自動暫停試算；估值以 USD 計價，借款 USDT 假設 1 USDT ≈ 1 USD。本頁僅供只讀試算：不發起交易、不請求簽名或授權、不部署合約。|Actual mainnet borrowing is not open for this asset. All LTV, APR, and liquidation numbers are illustrative examples—not mainnet terms and not copied from miner 70% ratios. Current-quote calculation pauses automatically if a quote is missing, invalid, or older than 15 minutes. Valuation is in USD; USDT borrowing assumes 1 USDT ≈ 1 USD. Read-only calculation only: no transactions, signing, approvals, or contract deployment.|この資産のメインネット借入は未開始です。LTV・年利・清算閾値は例示であり、メインネット条件や採掘機の 70% ルールではありません。15 分超の古い価格・欠損・異常時刻は自動で試算を停止します。評価額は USD、借入 USDT は 1 USDT ≈ 1 USD の仮定です。読み取り専用の試算のみで、取引・署名・承認・契約配備は行いません。|이 자산의 실제 메인넷 대출은 아직 열리지 않았습니다. 모든 LTV·연이율·청산 수치는 예시이며 메인넷 조건이나 채굴기 70% 규칙이 아닙니다. 시세가 15분을 초과하거나 누락·오류 시 현재가 계산이 자동 중지됩니다. 평가는 USD 기준이며 USDT 대출은 1 USDT ≈ 1 USD를 가정합니다. 읽기 전용 계산만 제공하며 거래·서명·승인·컨트랙트 배포는 없습니다.|Tài sản này chưa mở vay thực tế trên mainnet. Mọi thông số LTV, APR và thanh lý chỉ là ví dụ, không phải điều khoản mainnet hay tỷ lệ 70% của máy đào. Báo giá thiếu, lỗi hoặc quá 15 phút sẽ tự động tạm dừng tính toán hiện tại. Định giá bằng USD; vay USDT giả định 1 USDT ≈ 1 USD. Chỉ tính toán, không gửi giao dịch, ký ví hay triển khai hợp đồng.|สินทรัพย์นี้ยังไม่เปิดกู้จริงบนเมนเน็ต ค่า LTV, APR และเกณฑ์ชำระบัญชีเป็นเพียงตัวอย่าง ไม่ใช่เงื่อนไขเมนเน็ตหรือสัดส่วน 70% ของเครื่องขุด หากราคาหาย ผิดพลาด หรือเก่าเกิน 15 นาที ระบบจะหยุดคำนวณอัตโนมัติ มูลค่าคิดเป็น USD และยอดกู้ USDT สมมติ 1 USDT ≈ 1 USD ใช้เพื่อคำนวณเท่านั้น ไม่ส่งธุรกรรมหรือขอลงนาม|Pinjaman mainnet sebenar belum dibuka untuk aset ini. Semua nilai LTV, APR dan pembubaran hanyalah contoh, bukan terma mainnet atau kadar 70% pelombong. Kiraan semasa dijeda jika sebut harga tiada, tidak sah atau melebihi 15 minit. Penilaian dalam USD; pinjaman USDT mengandaikan 1 USDT ≈ 1 USD. Kiraan baca sahaja tanpa transaksi atau tandatangan.|Pinjaman mainnet nyata belum dibuka untuk aset ini. Semua angka LTV, APR, dan likuidasi hanya contoh, bukan ketentuan mainnet atau rasio 70% penambang. Perhitungan harga saat ini dijeda otomatis jika kuotasi hilang, tidak valid, atau lewat 15 menit. Valuasi dalam USD; pinjaman USDT mengasumsikan 1 USDT ≈ 1 USD. Hanya perhitungan tanpa transaksi atau tanda tangan.|Реальные займы в мейннете для этого актива не открыты. Все LTV, ставки и пороги ликвидации — примеры, а не условия мейннета и не копия 70% правил майнера. При отсутствии, ошибке или устаревании котировки (>15 мин) расчёт приостанавливается. Оценка в USD; заём USDT предполагает 1 USDT ≈ 1 USD. Только расчёт без транзакций и подписей.',
   modeLive: '現時公開報價試算|Current Public Quote|現在公開価格で試算|현재 공개 시세 시뮬레이션|Báo giá công khai hiện tại|คำนวณด้วยราคาสาธารณะปัจจุบัน|Sebut Harga Awam Semasa|Kuotasi Publik Saat Ini|Расчёт по текущей котировке',
   modeHyp: '純假設試算案例|Pure Hypothetical Case|純仮定ケース試算|순수 가정 사례 시뮬레이션|Trường hợp giả định thuần túy|กรณีสมมติล้วน|Kes Andaian Tulen|Contoh Hipotesis Murni|Чисто гипотетический пример',
   hypBannerTitle: '純假設試算案例（非即時市價 / 非真實報價）|Pure Hypothetical Example (Not Market Price / Not Live Quote)|純仮定ケース（リアルタイム市況ではありません）|순수 가정 시뮬레이션 (실시간 시세 아님)|Trường hợp giả định thuần túy (Không phải giá thị trường)|กรณีสมมติล้วน (ไม่ใช่ราคาตลาดจริง)|Kes Andaian Tulen (Bukan Harga Pasaran)|Contoh Hipotesis Murni (Bukan Harga Pasar)|Чисто гипотетический пример (Не рыночная цена)',
@@ -153,10 +153,10 @@ const COPY = {
   errOverLtv: '當前借款額對應 LTV ({cur}%) 超過示例上限 ({max}%)。請調低借款額或點擊「按借款額回算數量」。|Borrow LTV ({cur}%) exceeds illustrative max ({max}%). Reduce borrow amount or click "Reverse-calc qty".|現在の LTV ({cur}%) が例示上限 ({max}%) を超えています。借入額を下げるか数量を逆算してください。|현재 LTV ({cur}%)가 예시 한도({max}%)를 초과했습니다. 대출액을 줄이거나 수량을 역산하세요.|LTV hiện tại ({cur}%) vượt mức mẫu tối đa ({max}%). Hãy giảm số vay hoặc bấm tính ngược số lượng.|LTV ปัจจุบัน ({cur}%) เกินเพดานตัวอย่าง ({max}%) โปรดลดยอดกู้หรือกดคำนวณจำนวนกลับ|LTV semasa ({cur}%) melebihi had contoh ({max}%). Kurangkan pinjaman atau klik kira balik kuantiti.|LTV saat ini ({cur}%) melebihi batas contoh ({max}%). Kurangi pinjaman atau klik hitung balik jumlah.|Текущий LTV ({cur}%) выше лимита примера ({max}%). Уменьшите заём или пересчитайте залог.',
   walletConn: '已連接只讀地址|Connected read-only|読み取り接続中|읽기 전용 연결|Đã kết nối chỉ đọc|เชื่อมต่อแบบอ่านอย่างเดียว|Disambung baca sahaja|Terhubung hanya-baca|Подключён (только чтение)',
   walletNone: '未連接錢包 · 可直接離線試算|Wallet not connected · Simulate freely|未接続 · そのまま試算可能|지갑 미연결 · 바로 시뮬레이션 가능|Chưa kết nối ví · Mô phỏng trực tiếp|ยังไม่เชื่อมต่อกระเป๋า · ทดลองคำนวณได้ทันที|Dompet tidak disambung · Simulasi bebas|Dompet belum terhubung · Simulasi bebas|Кошелёк не подключён · Расчёт доступен',
-  noSignTag: '預覽不簽名 · 不授權|Preview · No signing|プレビュー・署名なし|미리보기 · 서명 없음|Xem trước · Không ký|พรีวิว · ไม่ลงนาม|Pratonton · Tanpa tandatangan|Pratinjau · Tanpa tanda tangan|Превью · Без подписи',
-  previewCta: '預覽抵押方案（不簽名 / 不上鏈）|Preview Loan Summary (No Signing / Off-Chain)|借入プランをプレビュー（署名・送信なし）|대출 시뮬레이션 미리보기 (서명/전송 없음)|Xem trước phương án (Không ký / Không lên chuỗi)|ดูตัวอย่างแผนกู้ยืม (ไม่ลงนาม / ไม่ออนเชน)|Pratonton Pelan (Tanpa Tandatangan / Luar Rantaian)|Pratinjau Rencana (Tanpa Tanda Tangan / Off-Chain)|Предпросмотр условий (Без подписи и отправки)',
-  previewCtaHyp: '預覽純假設方案（非即時價 · 不簽名）|Preview Hypothetical Summary (Not Live · No Signing)|純仮定プランをプレビュー（非リアルタイム・署名なし）|순수 가정 시뮬레이션 미리보기 (비실시간 · 서명 없음)|Xem trước giả định (Không trực tiếp · Không ký)|ดูตัวอย่างแผนสมมติ (ไม่ใช่ราคาสด · ไม่ลงนาม)|Pratonton Andaian (Bukan Langsung · Tanpa Tandatangan)|Pratinjau Hipotesis (Bukan Live · Tanpa Tanda Tangan)|Превью гипотетического плана (Не live · Без подписи)',
-  footDisclaimer: '僅供參數試算與界面展示 · 不觸發錢包簽名、不授權代幣、不發送鏈上交易|Simulation & UI preview only · Never requests wallet signatures, approvals, or transactions|試算・UI プレビュー専用 · 署名・承認・送金は一切行いません|시뮬레이션 및 UI 미리보기 전용 · 지갑 서명, 승인, 온체인 거래를 요청하지 않습니다|Chỉ mô phỏng & xem trước giao diện · Không yêu cầu ký ví, cấp quyền hay gửi giao dịch|เพื่อการจำลองและพรีวิวหน้าจอเท่านั้น · ไม่ขอลงนาม ไม่อนุมัติโทเคน ไม่ส่งธุรกรรม|Simulasi & pratonton UI sahaja · Tidak meminta tandatangan, kelulusan atau transaksi|Hanya simulasi & pratinjau UI · Tidak meminta tanda tangan, persetujuan, atau transaksi|Только расчёт и превью · Без подписей, апрувов и транзакций',
+  noSignTag: '僅試算 · 不簽名不授權|Calc only · No signing|試算のみ・署名なし|계산 전용 · 서명 없음|Chỉ tính toán · Không ký|คำนวณเท่านั้น · ไม่ลงนาม|Kiraan sahaja · Tiada tandatangan|Hanya hitung · Tanpa tanda tangan|Только расчёт · Без подписи',
+  previewCta: '查看試算摘要（不簽名 / 不交易）|View Calculation Summary (No Signing / No Tx)|試算サマリーを見る（署名・取引なし）|계산 요약 보기 (서명/거래 없음)|Xem tóm tắt tính toán (Không ký / Không giao dịch)|ดูสรุปผลการคำนวณ (ไม่ลงนาม / ไม่มีธุรกรรม)|Lihat Ringkasan Kiraan (Tiada Tandatangan / Transaksi)|Lihat Ringkasan Hitungan (Tanpa Tanda Tangan / Tx)|Показать сводку расчёта (Без подписи и отправки)',
+  previewCtaHyp: '查看純假設摘要（非即時價 · 不簽名）|View Hypothetical Summary (Not Live · No Signing)|純仮定サマリーを見る（非リアルタイム・署名なし）|순수 가정 요약 보기 (비실시간 · 서명 없음)|Xem tóm tắt giả định (Không trực tiếp · Không ký)|ดูสรุปกรณีสมมติ (ไม่ใช่ราคาสด · ไม่ลงนาม)|Lihat Ringkasan Andaian (Bukan Langsung · Tiada Tandatangan)|Lihat Ringkasan Hipotesis (Bukan Live · Tanpa Tanda Tangan)|Показать гипотетическую сводку (Не live · Без подписи)',
+  footDisclaimer: '實際借款尚未開放 · 僅供參數試算，不觸發錢包簽名、不授權代幣、不發送鏈上交易|Borrowing not yet open · Calculation only; never requests wallet signatures, approvals, or transactions|実際の借入は未開始 · 試算専用のため署名・承認・送金は一切行いません|실제 대출 미개시 · 계산 전용이며 지갑 서명, 승인, 온체인 거래를 요청하지 않습니다|Chưa mở vay thực tế · Chỉ tính toán; không yêu cầu ký ví, cấp quyền hay gửi giao dịch|ยังไม่เปิดกู้จริง · ใช้เพื่อคำนวณเท่านั้น ไม่ขอลงนาม ไม่อนุมัติโทเคน ไม่ส่งธุรกรรม|Pinjaman belum dibuka · Kiraan sahaja; tidak meminta tandatangan, kelulusan atau transaksi|Pinjaman belum dibuka · Hanya perhitungan; tidak meminta tanda tangan, persetujuan, atau transaksi|Займы ещё не открыты · Только расчёт; без подписей, апрувов и транзакций',
   riskTitle: '試算摘要與清算風險|Simulation Summary & Liquidation Risk|試算サマリーと清算リスク|시뮬레이션 요약 및 청산 위험|Tóm tắt mô phỏng & Rủi ro thanh lý|สรุปการจำลองและความเสี่ยงชำระบัญชี|Ringkasan Simulasi & Risiko Pembubaran|Ringkasan Simulasi & Risiko Likuidasi|Сводка расчёта и риск ликвидации',
   curLtv: '當前試算 LTV|Simulated LTV|試算 LTV|시뮬레이션 LTV|LTV mô phỏng|LTV จำลอง|LTV simulasi|LTV simulasi|Расчётный LTV',
   riskPaused: '— · 試算暫停|— · Paused|— · 一時停止|— · 일시 중지|— · Tạm dừng|— · หยุดชั่วคราว|— · Dijeda|— · Dijeda|— · Приостановлено',
@@ -193,16 +193,15 @@ const COPY = {
   evmEth: '原生 EVM · BSC 需封裝 ETH（未部署）|Native EVM · BSC wrapped pending|ネイティブ EVM · BSC ラップド未配備|네이티브 EVM · BSC 래핑 미배포|EVM gốc · BSC cần ETH bọc (chưa mở)|EVM ดั้งเดิม · BSC ต้องใช้ Wrapped (ยังไม่เปิด)|EVM asal · BSC perlu wrapped (belum aktif)|EVM asli · BSC perlu wrapped (belum aktif)|Нативный EVM · Обёртка BSC не развёрнута',
   chainBnb: 'BNB Smart Chain（Chain ID 56，原生 Gas）|BNB Smart Chain (Chain ID 56, Native Gas)|BNB Smart Chain（Chain ID 56・ネイティブ）|BNB Smart Chain (Chain ID 56, 네이티브 가스)|BNB Smart Chain (Chain ID 56, Gas gốc)|BNB Smart Chain (Chain ID 56 เหรียญหลัก)|BNB Smart Chain (Chain ID 56, Gas asal)|BNB Smart Chain (Chain ID 56, Gas asli)|BNB Smart Chain (Chain ID 56, нативный)',
   wrapBnb: 'BSC 主網原生資產，智能合約抵押通常需封裝為 WBNB；本協議主流資產借貸合約尚未部署，不提供真實存借。|Native asset on BSC (lending contracts typically wrap to WBNB). Mainstream collateral contracts are not deployed yet.|BSC ネイティブ資産（通常は契約内で WBNB 化）。主要資産向け借入契約は未配備のため実取引不可。|BSC 네이티브 자산(스마트 컨트랙트 담보는 보통 WBNB 래핑 사용). 주요 자산 대출 컨트랙트는 아직 미배포 상태입니다.|Tài sản gốc trên BSC (hợp đồng vay thường bọc thành WBNB). Hợp đồng thế chấp tài sản chính chưa triển khai.|สินทรัพย์หลักบน BSC (สัญญามักใช้ WBNB) ปัจจุบันยังไม่มีการดีพลอยสัญญาค้ำประกันสินทรัพย์หลัก|Aset asal di BSC (kontrak biasanya membungkus ke WBNB). Kontrak cagaran aset utama belum dilancarkan.|Aset asli di BSC (kontrak biasanya membungkus ke WBNB). Kontrak agunan aset utama belum dideploy.|Нативный актив BSC (в контрактах обычно используется WBNB). Контракты залога ещё не развёрнуты.',
-  evmBnb: 'BSC 原生（合約需 WBNB · 未部署）|BSC Native (WBNB pending · Preview)|BSC ネイティブ（WBNB 未配備）|BSC 네이티브 (WBNB 미배포)|BSC gốc (WBNB chưa triển khai)|BSC ดั้งเดิม (WBNB ยังไม่เปิด)|BSC Asal (WBNB belum aktif)|BSC Asli (WBNB belum aktif)|Нативный BSC (WBNB не развёрнут)',
+  evmBnb: 'BSC 原生（合約需 WBNB · 未部署）|BSC Native (WBNB pending · Not deployed)|BSC ネイティブ（WBNB 未配備）|BSC 네이티브 (WBNB 미배포)|BSC gốc (WBNB chưa triển khai)|BSC ดั้งเดิม (WBNB ยังไม่เปิด)|BSC Asal (WBNB belum aktif)|BSC Asli (WBNB belum aktif)|Нативный BSC (WBNB не развёрнут)',
   chainSol: 'Solana（原生非 EVM）|Solana (Native Non-EVM)|Solana（ネイティブ非 EVM）|Solana (네이티브 비EVM)|Solana (Gốc không EVM)|Solana (ดั้งเดิม ไม่ใช่ EVM)|Solana (Asal bukan EVM)|Solana (Asli Non-EVM)|Solana (нативная, не EVM)',
   wrapSol: 'Solana 與當前 EVM 錢包及 BSC 不互通；未接入任何跨鏈橋或封裝 SOL（Wrapped SOL），無合約地址。|Solana is non-EVM and incompatible with the current EVM wallet/BSC setup. No bridge, wrapped SOL, or contract address exists here.|Solana は非 EVM のため現在の EVM ウォレット/BSC と非互換です。ブリッジ・ラップド SOL・契約アドレスはありません。|Solana는 비EVM 체인으로 현재 EVM 지갑 및 BSC와 호환되지 않습니다. 브리지나 래핑 SOL, 컨트랙트 주소가 없습니다.|Solana không phải EVM nên không tương thích ví EVM/BSC hiện tại. Không có cầu nối, Wrapped SOL hay địa chỉ hợp đồng.|Solana ไม่ใช่ EVM จึงไม่รองรับกระเป๋า EVM/BSC ปัจจุบัน ไม่มีบริดจ์ Wrapped SOL หรือที่อยู่สัญญา|Solana bukan EVM dan tidak serasi dengan dompet EVM/BSC semasa. Tiada jambatan, Wrapped SOL atau alamat kontrak.|Solana non-EVM dan tidak kompatibel dengan dompet EVM/BSC saat ini. Tidak ada bridge, Wrapped SOL, atau alamat kontrak.|Solana не относится к EVM и несовместима с текущим EVM-кошельком/BSC. Моста, Wrapped SOL и контракта нет.',
   evmSol: '非 EVM 鏈 · 無跨鏈橋與封裝合約|Non-EVM · No bridge or wrapped contract|非 EVM · ブリッジ・ラップド契約なし|비EVM · 브리지 및 래핑 컨트랙트 없음|Không EVM · Không cầu nối/hợp đồng bọc|ไม่ใช่ EVM · ไม่มีบริดจ์หรือสัญญา|Bukan EVM · Tiada jambatan/kontrak|Non-EVM · Tanpa bridge/kontrak|Не EVM · Нет моста и контракта',
-  modalTitle: '抵押試算預覽（不簽名 / 不上鏈）|Collateral Preview (No Signing / Off-Chain)|担保試算プレビュー（署名・送信なし）|담보 시뮬레이션 미리보기 (서명/전송 없음)|Xem trước thế chấp (Không ký / Không gửi)|พรีวิวการค้ำประกัน (ไม่ลงนาม / ไม่ออนเชน)|Pratonton Cagaran (Tanpa Tandatangan)|Pratinjau Agunan (Tanpa Tanda Tangan)|Превью залога (Без подписи)',
-  modalTitleHyp: '純假設試算預覽（非即時價 · 不簽名）|Hypothetical Preview (Not Live · No Signing)|純仮定プレビュー（非リアルタイム・署名なし）|순수 가정 미리보기 (비실시간 · 서명 없음)|Xem trước giả định (Không trực tiếp · Không ký)|พรีวิวกรณีสมมติ (ไม่ใช่ราคาสด · ไม่ลงนาม)|Pratonton Andaian (Bukan Langsung · Tanpa Tandatangan)|Pratinjau Hipotesis (Bukan Live · Tanpa Tanda Tangan)|Гипотетическое превью (Не live · Без подписи)',
-  modalWarn: '此畫面僅供試算核對：估值為 USD，USDT 借款假設 1 USDT ≈ 1 USD；未調用任何錢包簽名、未請求代幣授權、未發送交易、未部署或交互主網借貸合約。|Summary preview only: valuation is in USD and USDT borrowing assumes 1 USDT ≈ 1 USD. No wallet signature requested, no token approval, no transaction broadcast, and no mainnet contract interaction.|確認用プレビューです。評価額は USD、USDT 借入は 1 USDT ≈ 1 USD を仮定。署名・承認・送金・メインネット契約実行は一切行われません。|확인용 미리보기입니다. 평가는 USD 기준이며 USDT 대출은 1 USDT ≈ 1 USD를 가정합니다. 지갑 서명, 토큰 승인, 거래 전송 및 메인넷 컨트랙트 호출이 발생하지 않습니다.|Chỉ để đối chiếu mô phỏng: định giá bằng USD và vay USDT giả định 1 USDT ≈ 1 USD. Không gọi chữ ký ví, không cấp quyền token, không gửi giao dịch hay gọi hợp đồng mainnet.|เพื่อตรวจสอบการจำลองเท่านั้น มูลค่าคิดเป็น USD และยอดกู้ USDT สมมติ 1 USDT ≈ 1 USD ไม่ขอลงนาม ไม่อนุมัติโทเคน ไม่ส่งธุรกรรม และไม่โต้ตอบสัญญาเมนเน็ต|Ringkasan pratonton sahaja: penilaian dalam USD dan pinjaman USDT mengandaikan 1 USDT ≈ 1 USD. Tiada tandatangan, kelulusan token, transaksi atau kontrak mainnet.|Hanya ringkasan pratinjau: valuasi dalam USD dan pinjaman USDT mengasumsikan 1 USDT ≈ 1 USD. Tanpa tanda tangan, persetujuan token, transaksi, atau kontrak mainnet.|Только сводка расчёта: оценка в USD, заём USDT предполагает 1 USDT ≈ 1 USD. Без подписи, апрува токенов, отправки транзакций и контрактов.',
+  modalTitle: '抵押試算摘要（不簽名 / 不交易）|Collateral Calculation Summary (No Signing / No Tx)|担保試算サマリー（署名・取引なし）|담보 계산 요약 (서명/거래 없음)|Tóm tắt tính toán thế chấp (Không ký / Không giao dịch)|สรุปการคำนวณค้ำประกัน (ไม่ลงนาม / ไม่มีธุรกรรม)|Ringkasan Kiraan Cagaran (Tiada Tandatangan)|Ringkasan Hitungan Agunan (Tanpa Tanda Tangan)|Сводка расчёта залога (Без подписи и отправки)',
+  modalTitleHyp: '純假設試算摘要（非即時價 · 不簽名）|Hypothetical Calculation Summary (Not Live · No Signing)|純仮定サマリー（非リアルタイム・署名なし）|순수 가정 요약 (비실시간 · 서명 없음)|Tóm tắt giả định (Không trực tiếp · Không ký)|สรุปกรณีสมมติ (ไม่ใช่ราคาสด · ไม่ลงนาม)|Ringkasan Andaian (Bukan Langsung · Tiada Tandatangan)|Ringkasan Hipotesis (Bukan Live · Tanpa Tanda Tangan)|Гипотетическая сводка (Не live · Без подписи)',
+  modalWarn: '實際借款尚未開放，此畫面僅供試算核對：估值為 USD，USDT 借款假設 1 USDT ≈ 1 USD；未調用任何錢包簽名、未請求代幣授權、未發送交易、未部署或交互主網借貸合約。|Borrowing is not yet open; calculation summary only: valuation is in USD and USDT borrowing assumes 1 USDT ≈ 1 USD. No wallet signature requested, no token approval, no transaction broadcast, and no mainnet contract interaction.|実際の借入は未開始です。試算確認用サマリーであり、評価額は USD、USDT 借入は 1 USDT ≈ 1 USD を仮定。署名・承認・送金・メインネット契約実行は一切行われません。|실제 대출은 미개시이며 계산 확인용 요약입니다. 평가는 USD 기준이며 USDT 대출은 1 USDT ≈ 1 USD를 가정합니다. 지갑 서명, 토큰 승인, 거래 전송 및 메인넷 컨트랙트 호출이 발생하지 않습니다.|Chưa mở vay thực tế, chỉ để đối chiếu tính toán: định giá bằng USD và vay USDT giả định 1 USDT ≈ 1 USD. Không gọi chữ ký ví, không cấp quyền token, không gửi giao dịch hay gọi hợp đồng mainnet.|ยังไม่เปิดกู้จริง ใช้เพื่อตรวจสอบการคำนวณเท่านั้น มูลค่าคิดเป็น USD และยอดกู้ USDT สมมติ 1 USDT ≈ 1 USD ไม่ขอลงนาม ไม่อนุมัติโทเคน ไม่ส่งธุรกรรม และไม่โต้ตอบสัญญาเมนเน็ต|Pinjaman belum dibuka, ringkasan kiraan sahaja: penilaian dalam USD dan pinjaman USDT mengandaikan 1 USDT ≈ 1 USD. Tiada tandatangan, kelulusan token, transaksi atau kontrak mainnet.|Pinjaman belum dibuka, hanya ringkasan perhitungan: valuasi dalam USD dan pinjaman USDT mengasumsikan 1 USDT ≈ 1 USD. Tanpa tanda tangan, persetujuan token, transaksi, atau kontrak mainnet.|Реальные займы не открыты, только сводка расчёта: оценка в USD, заём USDT предполагает 1 USDT ≈ 1 USD. Без подписи, апрува токенов, отправки транзакций и контрактов.',
   modeRow: '試算模式|Simulation mode|試算モード|시뮬레이션 모드|Chế độ mô phỏng|โหมดจำลอง|Mod simulasi|Mode simulasi|Режим расчёта',
-  closeBtn: '關閉預覽|Close preview|閉じる|닫기|Đóng|ปิด|Tutup|Tutup|Закрыть',
-  heroPreviewLabel: '預覽|Preview|試算|미리보기|Xem trước|พรีวิว|Pratonton|Pratinjau|Превью',
+  closeBtn: '關閉|Close|閉じる|닫기|Đóng|ปิด|Tutup|Tutup|Закрыть',
   assetRow: '抵押資產|Collateral asset|担保資産|담보 자산|Tài sản thế chấp|สินทรัพย์ค้ำประกัน|Aset cagaran|Aset agunan|Залоговый актив'
 };
 
@@ -492,82 +491,7 @@ function chainMismatchNote(asset) {
   return '';
 }
 
-/* ---------- 1. Hero Floating Miner -> BTC/ETH/BNB/SOL Morph Controller ---------- */
-const artEl = document.querySelector('.hero .art');
-const heroMorphEl = $('heroMorph');
-const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-let morphStep = 0;
-let morphPaused = false;
-let morphTimer = null;
-
-function renderHeroMorphMarkup() {
-  if (!heroMorphEl) return;
-  const coins = ASSETS.map(a =>
-    '<div class="morphCoin" data-morph-coin="' + a.id + '" style="--accent:' + a.accent + '" aria-hidden="true">' +
-      '<div class="coinPlate"><img src="' + a.icon + '" alt="' + a.symbol + '"></div>' +
-      '<span class="coinTag"><i></i>' + a.symbol + ' · ' + T('heroPreviewLabel') + '</span>' +
-    '</div>'
-  ).join('');
-  const dock = ASSETS.map(a =>
-    '<a href="#collateral-' + a.id + '" data-dock="' + a.id + '" style="--accent:' + a.accent + '">' +
-      '<img src="' + a.icon + '" alt="" width="18" height="18">' + a.symbol +
-    '</a>'
-  ).join('') + '<span class="dockTag">' + T('previewBadge') + '</span>';
-
-  heroMorphEl.innerHTML =
-    '<div class="morphStage">' +
-      '<div class="morphHalo" aria-hidden="true"></div>' +
-      '<div class="morphRing" aria-hidden="true"></div>' +
-      coins +
-    '</div>' +
-    '<div class="morphDock" role="navigation" aria-label="BTC ETH BNB SOL">' + dock + '</div>';
-
-  heroMorphEl.querySelectorAll('[data-dock]').forEach(link => {
-    const id = link.dataset.dock;
-    const idx = ASSETS.findIndex(a => a.id === id);
-    link.addEventListener('mouseenter', () => { morphPaused = true; morphStep = idx; applyHeroMorphState(); });
-    link.addEventListener('mouseleave', () => { morphPaused = false; });
-    link.addEventListener('focus', () => { morphPaused = true; morphStep = idx; applyHeroMorphState(); });
-    link.addEventListener('blur', () => { morphPaused = false; });
-  });
-
-  applyHeroMorphState();
-}
-
-function applyHeroMorphState() {
-  if (!artEl || !heroMorphEl) return;
-  const reduced = !!reducedMotionQuery.matches;
-  const current = reduced ? null : (morphStep < ASSETS.length ? ASSETS[morphStep] : null);
-  artEl.classList.toggle('morph-active', !!current);
-  if (current) artEl.setAttribute('data-morph', current.id);
-  else artEl.removeAttribute('data-morph');
-
-  heroMorphEl.querySelectorAll('[data-morph-coin]').forEach(el => {
-    el.classList.toggle('on', reduced || (current && el.dataset.morphCoin === current.id));
-  });
-  heroMorphEl.querySelectorAll('[data-dock]').forEach(el => {
-    el.classList.toggle('on', !!current && el.dataset.dock === current.id);
-  });
-}
-
-function startHeroMorphLoop() {
-  clearInterval(morphTimer);
-  if (reducedMotionQuery.matches) {
-    applyHeroMorphState();
-    return;
-  }
-  morphTimer = setInterval(() => {
-    if (document.hidden || morphPaused || reducedMotionQuery.matches) return;
-    morphStep = (morphStep + 1) % (ASSETS.length + 1);
-    applyHeroMorphState();
-  }, 3000);
-}
-
-if (reducedMotionQuery.addEventListener) {
-  reducedMotionQuery.addEventListener('change', () => { startHeroMorphLoop(); applyHeroMorphState(); });
-}
-
-/* ---------- 2. Borrow Section 4-Asset Entry Cards (#majorEntry) ---------- */
+/* ---------- 1. Borrow Section 4-Asset Entry Cards (#majorEntry) ---------- */
 function renderMajorEntry() {
   const host = $('majorEntry');
   if (!host) return;
@@ -576,7 +500,7 @@ function renderMajorEntry() {
     '<div class="mjEntryHead">' +
       '<div>' +
         '<div class="tag">' + glyph56('coin') + T('entryTag') + '</div>' +
-        '<h4>' + T('entryTitle') + ' <span class="mjPreviewPill">' + T('notLiveBadge') + '</span></h4>' +
+        '<h4>' + T('entryTitle') + '</h4>' +
         '<p>' + T('entryDesc') + '</p>' +
       '</div>' +
     '</div>' +
@@ -589,14 +513,15 @@ function renderMajorEntry() {
         return '<a class="mjAssetCard" href="#collateral-' + a.id + '" style="--accent:' + a.accent + '">' +
           '<div class="mjAssetTop">' +
             '<img src="' + a.icon + '" alt="' + a.symbol + '">' +
-            '<div><b>' + a.symbol + ' <span class="mjPreviewPill ' + pill.cls + '">' + pill.text + '</span></b><small>' + a.name + '</small></div>' +
+            '<div><b>' + a.symbol + '</b><small>' + a.name + '</small></div>' +
           '</div>' +
           '<div class="mjAssetMeta">' +
             '<div><span>' + T('refPrice') + '</span><strong>' + displayPrice + '</strong></div>' +
             '<div><span>' + T('exampleLtv') + '</span><strong>' + a.maxLtv + '%</strong></div>' +
             '<div><span>' + T('exampleApr') + '</span><strong>' + a.apr.toFixed(2) + '%</strong></div>' +
           '</div>' +
-          '<p class="mjAssetTime ' + (qEval.usable ? '' : 'bad') + '">' + T('dataTime') + ': ' + tsText + '</p>' +
+          '<p class="mjAssetTime ' + (qEval.usable ? '' : 'bad') + '">' + pill.text + ' · ' + T('dataTime') + ': ' + tsText + '</p>' +
+          '<p class="mjCardNotice">' + T('cardNonLiveNote') + '</p>' +
           '<p class="mjChainNote">' + T(a.evmSupportKey) + '</p>' +
           '<span class="mjCardAction"><span>' + T('openSim') + '</span><span>→</span></span>' +
         '</a>';
@@ -664,9 +589,9 @@ function renderMajorView() {
   host.innerHTML =
     '<div class="mjTopBar">' +
       '<a class="mjBack" href="#borrow">' + T('backBorrow') + '</a>' +
-      '<span class="mjBadge">' + glyph56('circuit') + ' TAPEDEFI / ' + asset.symbol + ' PREVIEW</span>' +
+      '<span class="mjBadge">' + glyph56('circuit') + ' TAPEDEFI / ' + asset.symbol + '</span>' +
     '</div>' +
-    '<h1>' + T('detailTitle') + ' <span class="mjPreviewPill">' + T('notLiveBadge') + '</span></h1>' +
+    '<h1>' + T('detailTitle') + '</h1>' +
     '<div class="mjBanner" role="note">' +
       glyph56('alert') +
       '<div><b>' + T('warnTitle') + '</b><p>' + T('warnBody') + '</p></div>' +
@@ -692,7 +617,7 @@ function renderMajorView() {
         '<div class="mjAssetHero">' +
           '<div class="mjAssetId">' +
             '<img src="' + asset.icon + '" alt="' + asset.symbol + '">' +
-            '<div><h2>' + asset.name + ' (' + asset.symbol + ') <span class="mjPreviewPill ' + pill.cls + '" id="mjQuotePill">' + pill.text + '</span></h2><span>' + T(asset.evmSupportKey) + '</span></div>' +
+            '<div><h2>' + asset.name + ' (' + asset.symbol + ') <span class="mjQuoteBadge ' + pill.cls + '" id="mjQuotePill">' + pill.text + '</span></h2><span>' + T(asset.evmSupportKey) + '</span></div>' +
           '</div>' +
           '<div class="mjPriceBox">' +
             '<b id="mjPriceVal" class="' + (calc.priceReady ? '' : 'muted') + '">' + priceDisplay + '</b>' +
@@ -751,7 +676,7 @@ function renderMajorView() {
             '<div class="mjMeter"><i id="mjMeterBar" class="' + calc.riskLevel + '" style="width:' + meterPct + '%"></i></div>' +
             '<div class="mjMeterTicks"><span>0%</span><span>' + T('maxCapShort') + ' ' + asset.maxLtv + '%</span><span>' + T('liqLtvRow') + ' ' + asset.liqLtv + '%</span></div>' +
           '</div>' +
-          '<div class="mjRow"><span>' + T('aprRow') + '</span><strong>' + asset.apr.toFixed(2) + '% (' + T('heroPreviewLabel') + ')</strong></div>' +
+          '<div class="mjRow"><span>' + T('aprRow') + '</span><strong>' + asset.apr.toFixed(2) + '% (' + T('exampleTag') + ')</strong></div>' +
           '<div class="mjRow"><span>' + T('int30') + '</span><strong id="mjOutInt30">' + (calc.priceReady && Number.isFinite(calc.interest30) ? fmtUsdt(calc.interest30) : '—') + '</strong></div>' +
           '<div class="mjRow"><span>' + T('intYear') + '</span><strong id="mjOutIntYear">' + (calc.priceReady && Number.isFinite(calc.interestYear) ? fmtUsdt(calc.interestYear) : '—') + '</strong></div>' +
           '<div class="mjRow"><span>' + T('liqLtvRow') + '</span><strong class="warn">' + asset.liqLtv + '%</strong></div>' +
@@ -1003,7 +928,6 @@ if (majorHost) {
 }
 
 function renderAll() {
-  renderHeroMorphMarkup();
   renderMajorEntry();
   renderMajorView();
 }
@@ -1032,5 +956,4 @@ setInterval(() => {
 }, 15000);
 
 renderAll();
-startHeroMorphLoop();
 })();
