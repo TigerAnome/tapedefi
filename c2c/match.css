@@ -66,3 +66,14 @@ header nav .flex{grid-template-columns:1fr 1.18fr .78fr 1.18fr 1.18fr}
 #desk .sale .bidError:empty{display:none}
 #desk .sale input{width:100%;min-width:0;margin:0}
 #desk [data-state=auction] .head span{color:#ffb572}
+#desk .tabs,#c2cEntry{grid-template-columns:repeat(3,minmax(0,1fr))}
+#desk .books{grid-template-columns:1fr 1fr}
+#desk .book{display:grid;gap:12px;min-width:0}
+#desk .book:first-child .box{background:linear-gradient(130deg,#262215,#12140e);border-color:#51462a}
+#desk .book .big{font-size:clamp(20px,3vw,31px);overflow-wrap:anywhere}
+#desk .post{display:block;text-align:center;color:var(--g);padding:14px;border:1px dashed #3a7861;border-radius:14px;margin:12px 0}
+#desk dialog{max-height:86dvh;overflow:auto}
+@media(max-width:780px){#desk .books{grid-template-columns:100%}}
+@media(max-width:490px){#desk .tabs a,#c2cEntry a{gap:4px;font-size:12px;padding:5px 1px}#c2cEntry{gap:5px}#desk .tabs .glyph,#c2cEntry .glyph{width:15px;height:15px}}
+#desk .book{scroll-margin-top:122px}
+@media(min-width:781px){#desk .jump{display:none}}

@@ -50,7 +50,13 @@ async function testMarket(provider,config){
     rows.push({id:i+j,borrower:addr(borrower),lender:addr(lender),token:String(token),amount:Number(amount)/1e18,value:Number(value)/1e18,tier:Number(tier),expires:Number(expires)*1000,start:Number(start)*1000,status:Number(state)})
    })
   }
-  return {now:Number(head.timestamp)*1000,rows}
+  const offers=[],n=Number((await read(book,encode('1115c24d'),head.number))[0])
+  for(const row of rows)row.aprBps=Number((await read(book,encode('52ae32c7',row.id),head.number))[0])
+  for(let i=1;i<=n;i++){
+   const [lender,amount,rate,expires,closed]=await read(book,encode('8a72ea6a',i),head.number)
+   offers.push({id:i,lender:addr(lender),amount,aprBps:Number(rate),expires:Number(expires)*1000,closed:!!closed})
+  }
+  return {now:Number(head.timestamp)*1000,rows,offers}
  }
  return {account,list,
   async value(id){
@@ -63,6 +69,18 @@ async function testMarket(provider,config){
    if((await read(nft,encode('081812fc',id)))[0]!==BigInt(book))await write(nft,encode('095ea7b3',book,id))
    return write(book,encode('19aeb490',id,amount,tier))
   },
+  async offer(amount,extraBps){
+   if(amount<=0n||extraBps<0n||extraBps>5200n)throw Error('Invalid terms')
+   await limit(amount)
+   return write(book,encode('a1920586',amount,extraBps))
+  },
+  cancelOffer:id=>write(book,encode('ef706adf',id)),
+  async take(id,token){
+   const [owner,amount,,expires,closed]=await read(book,encode('8a72ea6a',id))
+   if(closed||owner===BigInt(account)||!expires||2n*amount>await this.value(token))throw Error('Unavailable')
+   if((await read(nft,encode('081812fc',token)))[0]!==BigInt(book))await write(nft,encode('095ea7b3',book,token))
+   return write(book,encode('978b7c02',id,token))
+  },
   async fund(id){
    const o=await order(id)
    if(o[8]!==1n||o[0]===BigInt(account))throw Error('Unavailable')
@@ -73,8 +91,8 @@ async function testMarket(provider,config){
   async repay(id){
    const o=await order(id)
    if(o[8]!==2n||o[0]!==BigInt(account)||(await this.auction(id)).reason!==0n)throw Error('Unavailable')
-   const rate=[8n,20n,30n,40n,50n,60n][Number(o[5])]
-   await limit(o[3]+o[3]*rate*30n/36500n)
+   const [rate]=await read(book,encode('52ae32c7',id))
+   await limit(o[3]+o[3]*rate*30n/3650000n)
    return write(book,encode('371fd8e6',id))
   },
   async auction(id){

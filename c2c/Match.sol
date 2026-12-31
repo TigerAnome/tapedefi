@@ -71,6 +71,45 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
         require(tier<=5);
         return tier==0?800:(tier+1)*1000;
     }
+    struct Offer {address lender; uint256 amount; uint256 rate; uint256 expires; bool closed;}
+    uint256 public offerCount;
+    mapping(uint256=>Offer) public offers;
+    mapping(uint256=>uint256) private customRates;
+    event Offered(uint256 indexed oid,address indexed lender,uint256 amount,uint256 rate,uint256 expires);
+    event Cancelled(uint256 indexed oid);
+    event Taken(uint256 indexed oid,uint256 indexed id);
+    function rateOf(uint256 id) public view returns(uint256){
+        return customRates[id]==0 ? apr(orders[id].tier) : customRates[id];
+    }
+    function offer(uint256 amount,uint256 extraBps) external nonReentrant returns(uint256 oid){
+        require(amount>0 && amount<=type(uint128).max && extraBps<=5200);
+        _pay(address(this),amount);
+        oid=++offerCount;
+        offers[oid]=Offer(msg.sender,amount,apr(0)+extraBps,block.timestamp+WINDOW,false);
+        emit Offered(oid,msg.sender,amount,apr(0)+extraBps,block.timestamp+WINDOW);
+    }
+    function cancelOffer(uint256 oid) external nonReentrant {
+        Offer storage f=offers[oid];
+        require(!f.closed && f.lender!=address(0) && (msg.sender==f.lender || block.timestamp>=f.expires));
+        f.closed=true;
+        usdt.safeTransfer(f.lender,f.amount);
+        emit Cancelled(oid);
+    }
+    function take(uint256 oid,uint256 tokenId) external nonReentrant returns(uint256 id){
+        Offer storage f=offers[oid];
+        require(!f.closed && block.timestamp<f.expires && msg.sender!=f.lender);
+        require(miner.ownerOf(tokenId)==msg.sender);
+        f.closed=true;
+        miner.transferFrom(msg.sender,address(this),tokenId);
+        require(miner.ownerOf(tokenId)==address(this));
+        uint256 v=_value(tokenId,f.amount);
+        id=++count;
+        orders[id]=Order(msg.sender,f.lender,tokenId,f.amount,v,0,f.expires,block.timestamp,State.Funded);
+        customRates[id]=f.rate;
+        usdt.safeTransfer(msg.sender,f.amount);
+        emit Taken(oid,id);
+        emit Matched(id,f.lender,block.timestamp);
+    }
     function _value(uint256 tokenId,uint256 amount) private view returns(uint256 v){
         v=risk.approvedValue(address(miner),tokenId);
         require(amount>0 && amount<=type(uint128).max && amount<=Math.mulDiv(v,MAX_LTV,10000),"valuation");
@@ -105,7 +144,7 @@ contract MatchBook is OwnableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgrad
         require(o.state==State.Funded);
         uint256 elapsed=block.timestamp-o.start;
         if(elapsed>TERM) elapsed=TERM;
-        interest=o.principal*apr(o.tier)*elapsed/(365 days*10000);
+        interest=o.principal*rateOf(id)*elapsed/(365 days*10000);
         fee=interest*SHARE/10000;
     }
     function repay(uint256 id) external nonReentrant {

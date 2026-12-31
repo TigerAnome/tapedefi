@@ -133,7 +133,7 @@ function loadWallet(id){
     if(connected())requestWallet(id);
     else{useNetwork(id,wallet);notify('BSC / X Layer / Base'+' · '+networks[id].chainName)}
   };
-  function atDesk(){return ['#c2c','#c2c-lend'].includes(location.hash)}
+  function atDesk(){return ['#c2c','#c2c-lend','#c2c-market'].includes(location.hash)}
   function route(){
     const active=['#account','#vaults'].includes(location.hash);
     
